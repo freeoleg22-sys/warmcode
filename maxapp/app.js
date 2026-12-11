@@ -72,7 +72,6 @@
   /* ---------- Вкладки ---------- */
   var tabbar = $(".tabbar");
   var indicator = $(".tab-indicator");
-  var ORDER = ["tab-home", "tab-services", "tab-ai", "tab-request"];
   var current = "tab-home";
 
   function placeIndicator() {
@@ -85,7 +84,6 @@
   }
 
   function switchTab(id) {
-    var forward = ORDER.indexOf(id) > ORDER.indexOf(current);
     current = id;
 
     $$(".tab").forEach(function (t) { t.classList.remove("is-active"); });
@@ -94,7 +92,6 @@
       /* Перезапуск анимации появления */
       void next.offsetWidth;
       next.classList.add("is-active");
-      next.style.setProperty("--dir", forward ? "1" : "-1");
     }
     $$(".tabbtn", tabbar).forEach(function (b) {
       b.classList.toggle("is-active", b.getAttribute("data-tab") === id);
@@ -135,6 +132,7 @@
     try { wa.BackButton.onClick(function () { switchTab("tab-home"); }); } catch (e) {}
   }
   window.addEventListener("resize", placeIndicator);
+  window.addEventListener("load", placeIndicator);
   placeIndicator();
 
   /* ---------- Счётчики статистики ---------- */
@@ -190,6 +188,47 @@
       e.preventDefault();
       try { wa.openLink(url); } catch (err) { window.open(url, "_blank"); }
     });
+  });
+
+  /* ---------- Адрес: выбор карты (2ГИС или Яндекс Карты) ---------- */
+  var mapSheet = $("#map-sheet");
+
+  function closeMapSheet() {
+    mapSheet.hidden = true;
+  }
+
+  $("#open-map").addEventListener("click", function () {
+    mapSheet.hidden = false;
+    haptic("light");
+  });
+
+  mapSheet.addEventListener("click", function (e) {
+    if (e.target.closest("[data-close-sheet]")) {
+      closeMapSheet();
+      return;
+    }
+    var link = e.target.closest("[data-map-link]");
+    if (!link) return;
+
+    var url = link.getAttribute("href");
+    closeMapSheet();
+    haptic("selection");
+
+    /* В MAX внешние ссылки открываются через bridge, в браузере — как обычно */
+    if (inMax && wa.openLink) {
+      e.preventDefault();
+      try {
+        wa.openLink(url);
+      } catch (err) {
+        window.open(url, "_blank", "noopener");
+      }
+    }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !mapSheet.hidden) {
+      closeMapSheet();
+    }
   });
 
   /* ---------- Чат с ИИ-консультантом ---------- */

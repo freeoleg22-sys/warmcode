@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Flame, Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
+import { AddressMapLink } from "./MapChooser";
 
 const FOOTER_NAV = [
   { href: "#services", label: "Услуги" },
@@ -20,9 +21,12 @@ export function Footer() {
         {/* О студии */}
         <div className="flex flex-col gap-4">
           <Link href="#top" className="flex items-center gap-2.5" aria-label="Тёплый Код">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-amber-400 shadow-lg shadow-orange-500/25">
-              <Flame className="size-5 text-[#1a130c]" strokeWidth={2.5} />
-            </span>
+            <img
+              src="/logo.png"
+              alt=""
+              aria-hidden="true"
+              className="size-9 rounded-full shadow-lg shadow-orange-500/30"
+            />
             <span className="font-display text-base font-bold tracking-tight text-foreground">
               Тёплый<span className="text-brand">Код</span>
             </span>
@@ -74,10 +78,10 @@ export function Footer() {
             <Mail className="size-4 text-brand/80" />
             ole.g.ko.22@yandex.ru
           </a>
-          <p className="flex items-start gap-2.5 text-sm leading-relaxed text-muted-foreground">
+          <AddressMapLink className="flex items-start gap-2.5 text-left text-sm leading-relaxed text-muted-foreground transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60">
             <MapPin className="mt-0.5 size-4 shrink-0 text-brand/80" />
             Барнаул, ул. Партизанская, 70, ТОЦ, офис O2, Центральный район, 656049
-          </p>
+          </AddressMapLink>
         </div>
       </div>
 

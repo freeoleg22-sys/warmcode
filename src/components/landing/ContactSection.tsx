@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Clock, Flame, Mail, MapPin, Phone, Send } from "lucide-react";
+import { Flame, Mail, MapPin, Phone, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
+import { MapChooser } from "./MapChooser";
 import { SectionHeading } from "./SectionHeading";
 
 const SERVICE_OPTIONS = [
@@ -46,13 +47,9 @@ const CONTACTS = [
   },
   {
     icon: MapPin,
-    label: "Офис",
+    label: "Офис · открыть на карте",
     value: "Барнаул, ул. Партизанская, 70, ТОЦ, офис O2",
-  },
-  {
-    icon: Clock,
-    label: "Режим работы",
-    value: "Пн–Пт, 9:00–19:00 (Барнаул)",
+    map: true,
   },
 ];
 
@@ -67,6 +64,7 @@ export function ContactSection() {
   const [message, setMessage] = useState("");
   const [consent, setConsent] = useState(false);
   const [sending, setSending] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
 
   const sendViaMail = () => {
     const subject = `Заявка с сайта: ${service}`;
@@ -187,6 +185,25 @@ export function ContactSection() {
                 </>
               );
 
+              if (c.map) {
+                return (
+                  <button
+                    key={c.label}
+                    type="button"
+                    onClick={() => setMapOpen(true)}
+                    className="group flex w-full items-center gap-4 rounded-2xl border border-border bg-card p-4 text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/30 card-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+                  >
+                    {inner}
+                    <span
+                      aria-hidden="true"
+                      className="ml-auto flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-bold text-brand transition-transform duration-200 group-hover:translate-x-0.5"
+                    >
+                      →
+                    </span>
+                  </button>
+                );
+              }
+
               return c.href ? (
                 <a
                   key={c.label}
@@ -204,6 +221,8 @@ export function ContactSection() {
                 </div>
               );
             })}
+
+            <MapChooser open={mapOpen} onOpenChange={setMapOpen} />
 
             <div className="mt-2 rounded-2xl border border-brand/25 bg-gradient-to-br from-brand-soft to-transparent p-5">
               <div className="flex items-center gap-2.5">

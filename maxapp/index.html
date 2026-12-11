@@ -29,7 +29,6 @@
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></symbol>
     <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M22 7l-10 7L2 7"/></symbol>
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></symbol>
-    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3.5 2"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></symbol>
     <symbol id="i-share" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v14"/></symbol>
     <symbol id="i-bot" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="12" rx="3"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/></symbol>
@@ -188,14 +187,11 @@ const студия = {
             <span class="row-body"><b>ole.g.ko.22@yandex.ru</b><small>Почта для заявок</small></span>
             <svg class="icon row-chev"><use href="#i-chevron"/></svg>
           </a>
-          <div class="row">
+          <button type="button" class="row" id="open-map">
             <span class="row-icon"><svg class="icon"><use href="#i-pin"/></svg></span>
-            <span class="row-body"><b>Барнаул, Партизанская, 70</b><small>ТОЦ, офис O2</small></span>
-          </div>
-          <div class="row">
-            <span class="row-icon"><svg class="icon"><use href="#i-clock"/></svg></span>
-            <span class="row-body"><b>Пн–Пт, 9:00–19:00</b><small>Отвечаем в течение часа</small></span>
-          </div>
+            <span class="row-body"><b>Барнаул, Партизанская, 70</b><small>ТОЦ, офис O2 · открыть на карте</small></span>
+            <svg class="icon row-chev"><use href="#i-chevron"/></svg>
+          </button>
         </div>
 
         <button id="share-app" class="btn btn-ghost">
@@ -307,6 +303,45 @@ const студия = {
       <button class="tabbtn" data-tab="tab-request"><svg class="icon"><use href="#i-pen"/></svg><span>Заявка</span></button>
       <a class="tabbtn" href="tel:+79967082857" data-open-link><svg class="icon"><use href="#i-phone"/></svg><span>Позвонить</span></a>
     </nav>
+  </div>
+
+  <!-- Всплывающее окно: где открыть карту -->
+  <div id="map-sheet" class="sheet" role="dialog" aria-modal="true" aria-label="Открыть на карте" hidden>
+    <div class="sheet-backdrop" data-close-sheet></div>
+    <div class="sheet-panel">
+      <span class="sheet-handle" aria-hidden="true"></span>
+      <div class="sheet-head">
+        <div class="sheet-head-text">
+          <p class="sheet-title">Где открыть карту?</p>
+          <p class="sheet-sub">Барнаул, ул. Партизанская, 70, ТОЦ, офис O2</p>
+        </div>
+        <button type="button" class="sheet-close" data-close-sheet aria-label="Закрыть">
+          <svg class="icon"><use href="#i-x"/></svg>
+        </button>
+      </div>
+
+      <a class="sheet-option" href="https://2gis.ru/barnaul/firm/70000001075772744" data-map-link rel="noopener noreferrer">
+        <span class="sheet-logo">
+          <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#0BA02C"/><path d="M18 6.5c4.4 0 8 3.5 8 7.9 0 6-8 15.1-8 15.1s-8-9.1-8-15.1c0-4.4 3.6-7.9 8-7.9z" fill="#fff"/><path d="M18 10.5c2.9 0 5.2 2.3 5.2 5.2 0 4-5.2 10-5.2 10s-5.2-6-5.2-10c0-2.9 2.3-5.2 5.2-5.2z" fill="#1B63D8"/></svg>
+        </span>
+        <span class="sheet-text">
+          <b>2ГИС</b>
+          <small>Открыть фирму в 2ГИС</small>
+        </span>
+        <svg class="icon sheet-arrow"><use href="#i-arrow"/></svg>
+      </a>
+
+      <a class="sheet-option" href="https://yandex.ru/maps/-/CXHtFLPe" data-map-link rel="noopener noreferrer">
+        <span class="sheet-logo">
+          <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#FC3F1D"/><text x="18" y="26" text-anchor="middle" fill="#fff" font-size="19" font-weight="700" font-family="Arial, sans-serif">Я</text></svg>
+        </span>
+        <span class="sheet-text">
+          <b>Яндекс Карты</b>
+          <small>Открыть на Яндекс Картах</small>
+        </span>
+        <svg class="icon sheet-arrow"><use href="#i-arrow"/></svg>
+      </a>
+    </div>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

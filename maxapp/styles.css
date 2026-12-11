@@ -764,6 +764,113 @@ a.row:active, .svc:active { transform: scale(0.985); }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+button.row {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* ---------- Всплывающее окно снизу (выбор карты) ---------- */
+.sheet { position: fixed; inset: 0; z-index: 40; }
+.sheet[hidden] { display: none; }
+
+.sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(12, 8, 5, 0.5);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fade 0.25s ease both;
+}
+
+.sheet-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 10px 12px calc(16px + env(safe-area-inset-bottom));
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: 26px 26px 0 0;
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.25);
+  animation: sheetUp 0.35s var(--ease) both;
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes sheetUp {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+
+.sheet-handle {
+  display: block;
+  width: 40px;
+  height: 4px;
+  margin: 0 auto 12px;
+  border-radius: 999px;
+  background: var(--border);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 0 4px 12px;
+}
+.sheet-head-text { flex: 1; }
+.sheet-title { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
+.sheet-sub { margin-top: 3px; font-size: 12.5px; color: var(--muted); }
+
+.sheet-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  color: var(--muted);
+  background: var(--bg-soft);
+  border: none;
+  border-radius: 50%;
+  transition: transform 0.15s var(--ease), color 0.15s ease;
+}
+.sheet-close:active { transform: scale(0.9); color: var(--fg); }
+.sheet-close .icon { width: 16px; height: 16px; }
+
+.sheet-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 13px 14px;
+  color: inherit;
+  text-decoration: none;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  transition: transform 0.15s var(--ease), border-color 0.2s ease;
+  animation: rise 0.35s var(--ease) both;
+}
+.sheet-option:nth-of-type(2) { animation-delay: 0.06s; }
+.sheet-option:active { transform: scale(0.98); border-color: var(--brand); }
+
+.sheet-logo { width: 44px; height: 44px; flex-shrink: 0; }
+.sheet-logo svg { display: block; width: 100%; height: 100%; }
+
+.sheet-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.sheet-text b { font-size: 15px; }
+.sheet-text small { margin-top: 2px; font-size: 12px; color: var(--muted); }
+
+.sheet-arrow { width: 18px; height: 18px; color: var(--faint); }
+
 /* ---------- Всплывающее уведомление ---------- */
 .toast {
   position: fixed;
