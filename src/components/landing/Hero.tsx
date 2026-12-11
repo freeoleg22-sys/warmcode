@@ -7,6 +7,7 @@ import { ArrowRight, ChevronDown, Flame, Sparkles, TrendingUp } from "lucide-rea
 import { Button } from "@/components/ui/button";
 import { WordReveal } from "./anim/WordReveal";
 import { Magnetic } from "./anim/Magnetic";
+import { RatingsStrip } from "./RatingsStrip";
 
 /* Анимированный счётчик: число «докручивается» при появлении в кадре */
 function CountUp({ value, suffix = "" }: { value: number; suffix?: string }) {
@@ -191,6 +192,9 @@ export function Hero() {
               </div>
             ))}
           </motion.dl>
+
+          {/* Рейтинги на площадках: Яндекс Карты, Google, 2GIS (задаются в .env) */}
+          <RatingsStrip />
         </motion.div>
 
         {/* Декоративный код-редактор с «солнечными лучами» */}
