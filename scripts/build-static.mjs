@@ -51,7 +51,14 @@ try {
 /* 4. Файлы для PHP-хостинга */
 if (existsSync(deployDir)) {
   cpSync(deployDir, outDir, { recursive: true });
-  console.log("✓ deploy/ (chat.php, .htaccess, config.example.php) скопирован в out/");
+  console.log("✓ deploy/ (chat.php, .htaccess, README-DEPLOY.txt) скопирован в out/");
+}
+
+/* 5. config.php из шаблона — на хостинге вписать пароль БД и ключ ИИ */
+const configExample = path.join(root, "public", "config.example.php");
+if (existsSync(configExample)) {
+  cpSync(configExample, path.join(outDir, "config.php"));
+  console.log("✓ config.php создан из config.example.php — заполните пароль БД и ключ ИИ на хостинге");
 }
 
 console.log("\nГотово: out/ — загрузите содержимое на хостинг.");

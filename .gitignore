@@ -69,3 +69,9 @@ server.log
 /upload
 /tool-results
 /mini-services
+
+# архив деплоя (сборка)
+warmcode-deploy.zip
+
+# архив мини-приложения (сборка)
+max-deploy.zip
