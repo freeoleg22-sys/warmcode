@@ -12,7 +12,7 @@
  * Запуск: `npm run build:static`
  */
 import { execSync } from "node:child_process";
-import { cpSync, existsSync, renameSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const root = process.cwd();
@@ -54,7 +54,46 @@ if (existsSync(deployDir)) {
   console.log("✓ deploy/ (chat.php, .htaccess, README-DEPLOY.txt) скопирован в out/");
 }
 
-/* 5. config.php из шаблона — на хостинге вписать пароль БД и ключ ИИ */
+/* 5. Мини-приложение MAX в out/maxapp/
+   Стили и скрипт вшиваются в index.html — приложение остаётся работоспособным,
+   даже если внешний CSS/JS не загрузился (была такая проблема в webview MAX). */
+const maxappDir = path.join(root, "maxapp");
+if (existsSync(maxappDir)) {
+  const outMaxapp = path.join(outDir, "maxapp");
+  mkdirSync(outMaxapp, { recursive: true });
+
+  const maxappFiles = [
+    "chat.php",
+    "api.php",
+    "logo.png",
+    "max-logo.svg",
+    "rating-yandex.svg",
+    "rating-google-maps.svg",
+    "rating-2gis.svg",
+    ".htaccess",
+    "README-MAX-DEPLOY.txt",
+  ];
+  for (const file of maxappFiles) {
+    const src = path.join(maxappDir, file);
+    if (existsSync(src)) cpSync(src, path.join(outMaxapp, file));
+  }
+
+  const css = readFileSync(path.join(maxappDir, "styles.css"), "utf8");
+  const js = readFileSync(path.join(maxappDir, "app.js"), "utf8");
+  let html = readFileSync(path.join(maxappDir, "index.html"), "utf8");
+
+  if (!html.includes('<link rel="stylesheet" href="styles.css">') ||
+      !html.includes('<script src="app.js"></script>')) {
+    throw new Error("maxapp/index.html: не найдены теги подключения styles.css / app.js");
+  }
+  html = html.replace('<link rel="stylesheet" href="styles.css">', "<style>\n" + css + "\n</style>");
+  html = html.replace('<script src="app.js"></script>', "<script>\n" + js + "\n</script>");
+  writeFileSync(path.join(outMaxapp, "index.html"), html);
+
+  console.log("✓ out/maxapp/: мини-приложение собрано (styles и js вшиты в index.html)");
+}
+
+/* 6. config.php из шаблона — на хостинге вписать пароль БД и ключ ИИ */
 const configExample = path.join(root, "public", "config.example.php");
 if (existsSync(configExample)) {
   cpSync(configExample, path.join(outDir, "config.php"));
