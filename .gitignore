@@ -34,6 +34,9 @@ yarn-error.log*
 .env*
 !.env.example
 
+# секреты PHP-хостинга (создаётся из public/config.example.php)
+config.php
+
 # vercel
 .vercel
 

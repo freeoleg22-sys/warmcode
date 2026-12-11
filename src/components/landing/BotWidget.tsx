@@ -15,9 +15,13 @@ const GREETING: Msg = {
 
 const QUICK_REPLIES = [
   "Сколько стоит лендинг?",
-  "Что такое мини-приложение MAX?",
+  "Что такое мини-CRM?",
   "Как оставить заявку?",
 ];
+
+/* Адрес чат-API: /api/chat (Node-хостинг) или /chat.php (PHP-хостинг) —
+   задаётся в .env при сборке (NEXT_PUBLIC_CHAT_ENDPOINT). */
+const CHAT_ENDPOINT = process.env.NEXT_PUBLIC_CHAT_ENDPOINT?.trim() || "/api/chat";
 
 const FALLBACK =
   "Кажется, я немного перегрелся и не смог ответить. Позвоните нам: +7 996 708-28-57 — поможем сразу.";
@@ -53,7 +57,7 @@ export function BotWidget() {
     setLoading(true);
 
     try {
-      const res = await fetch("/api/chat", {
+      const res = await fetch(CHAT_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

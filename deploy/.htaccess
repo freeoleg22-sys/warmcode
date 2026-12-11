@@ -1,0 +1,47 @@
+# Тёплый Код — настройки Apache для shared-хостинга (PHP 8.x)
+# Кладётся в корень сайта рядом с chat.php.
+
+# Кодировка по умолчанию
+AddDefaultCharset UTF-8
+
+# Ошибку 404 отдаёт статический файл из экспорта Next.js
+ErrorDocument 404 /404.html
+
+# --- Чистые URL: /privacy → privacy.html (Next.js export без trailingSlash) ---
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}\.html -f
+  RewriteRule ^(.+?)/?$ $1.html [L]
+</IfModule>
+
+# --- Защита конфига с ключами ---
+<FilesMatch "^config\.php$">
+  # Файл нужен только самому chat.php (include), снаружи его читать нельзя
+  Require all denied
+</FilesMatch>
+
+# --- Кэширование статики ---
+<IfModule mod_expires.c>
+  ExpiresActive On
+  # HTML всегда свежий (Next.js хэширует ресурсы в именах файлов)
+  ExpiresByType text/html "access plus 0 seconds"
+  # next/static — ресурсы с хэшем в имени, кэшируем надолго
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 month"
+  ExpiresByType image/webp "access plus 1 month"
+  ExpiresByType image/png "access plus 1 month"
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml
+</IfModule>
+
+# --- Корректные MIME-типы ---
+<IfModule mod_mime.c>
+  AddType application/javascript .js
+  AddType font/woff2 .woff2
+</IfModule>
