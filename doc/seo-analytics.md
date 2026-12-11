@@ -46,17 +46,16 @@
    и Google) и заполните в `.env`:
 
    ```env
-   NEXT_PUBLIC_RATING_YANDEX=4.9
-   NEXT_PUBLIC_REVIEWS_YANDEX=37
+   NEXT_PUBLIC_RATING_YANDEX=5
    NEXT_PUBLIC_PROFILE_YANDEX_URL=https://yandex.ru/maps/org/...
-   NEXT_PUBLIC_RATING_GOOGLE=5.0
-   NEXT_PUBLIC_REVIEWS_GOOGLE=12
+   NEXT_PUBLIC_RATING_GOOGLE=5
    NEXT_PUBLIC_PROFILE_GOOGLE_URL=https://g.page/r/...
-   NEXT_PUBLIC_RATING_2GIS=4.8
-   NEXT_PUBLIC_REVIEWS_2GIS=24
+   NEXT_PUBLIC_RATING_2GIS=5
    NEXT_PUBLIC_PROFILE_2GIS_URL=https://2gis.ru/...
    ```
 
+   Бейджи показывают логотип площадки, 5 звёзд и цифру рейтинга
+   («Рейтинг в Яндексе», «Рейтинг в Google», «Рейтинг в 2ГИС»).
    Пустое значение — бейдж не показывается: на сайте публикуются только
    реальные цифры. Демо-значения для предпросмотра можно вписать в
    локальный `.env` (он не коммитится).

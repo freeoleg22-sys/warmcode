@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Тёплый Код — мини-приложение MAX</title>
+  <meta name="description" content="Мини-приложение веб-студии «Тёплый Код» в мессенджере MAX: услуги, заявка, контакты.">
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="styles.css">
+  <!-- MAX Bridge: window.WebApp доступен без дополнительной инициализации -->
+  <script src="https://st.max.ru/js/max-web-app.js"></script>
+</head>
+<body>
+  <div class="app">
+
+    <!-- Шапка -->
+    <header class="header">
+      <div class="brand">
+        <img src="logo.png" alt="" class="brand-logo">
+        <span class="brand-name">Тёплый<b>Код</b></span>
+      </div>
+      <span id="platform-badge" class="badge hidden">MAX · web</span>
+    </header>
+
+    <!-- Приветствие пользователя MAX -->
+    <section id="user-card" class="user-card hidden">
+      <img id="user-photo" src="logo.png" alt="" class="user-photo">
+      <div>
+        <p class="user-hello">Здравствуйте, <span id="user-name">друг</span>!</p>
+        <p class="user-sub">Вы открыли мини-приложение из MAX — данные заполним сами.</p>
+      </div>
+    </section>
+
+    <!-- Баннер «не из MAX» -->
+    <section id="browser-note" class="browser-note hidden">
+      Лучше всего открыть приложение из мессенджера MAX — тогда подставится
+      ваше имя и номер телефона. Но заявку можно оставить и здесь.
+    </section>
+
+    <main class="content">
+
+      <!-- ===== Вкладка: Услуги ===== -->
+      <section id="tab-services" class="tab active">
+        <h1 class="title">Код, который <span class="accent">греет бизнес</span></h1>
+        <p class="lead">Сайты, мини-приложения MAX и ИИ-боты. 25 лет в вебе,
+          60+ проектов. Работаем по договору по всей России.</p>
+
+        <button class="btn btn-primary btn-block" data-goto="tab-request">
+          Оставить заявку — расчёт за 48 ч
+        </button>
+
+        <h2 class="section-title">Что мы делаем</h2>
+        <div class="cards">
+          <div class="card">
+            <div class="card-icon">🚀</div>
+            <h3>Лендинги и промо-сайты</h3>
+            <p>Одностраничник под рекламу: цепляет с первого экрана и собирает заявки.</p>
+            <span class="price">от 70 000 ₽</span>
+          </div>
+          <div class="card">
+            <div class="card-icon">📱</div>
+            <h3>Мини-приложения MAX</h3>
+            <p>Витрина, запись и оплата внутри мессенджера — как это приложение.</p>
+            <span class="price">от 45 000 ₽</span>
+          </div>
+          <div class="card">
+            <div class="card-icon">🗄️</div>
+            <h3>Мини-CRM и личный кабинет</h3>
+            <p>Единая база клиентов: заявки, расписания, рассылки, оплаты.</p>
+            <span class="price">в тарифе «Бизнес»</span>
+          </div>
+          <div class="card">
+            <div class="card-icon">🤖</div>
+            <h3>ИИ чат-боты</h3>
+            <p>Отвечают 24/7, записывают клиентов и передают сложное менеджеру.</p>
+            <span class="price">от 35 000 ₽</span>
+          </div>
+          <div class="card">
+            <div class="card-icon">📊</div>
+            <h3>SEO и аналитика</h3>
+            <p>Метрика, GA4, 2GIS: отзывы и рейтинги работают на вас.</p>
+            <span class="price">от 25 000 ₽</span>
+          </div>
+          <div class="card">
+            <div class="card-icon">📰</div>
+            <h3>Автопостинг и рассылки MAX</h3>
+            <p>Статьи и рассылки на автопилоте — сайт продаёт сам себя.</p>
+            <span class="price">от 30 000 ₽</span>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><b>25</b><span>лет в вебе</span></div>
+          <div class="stat"><b>60+</b><span>проектов</span></div>
+          <div class="stat"><b>48 ч</b><span>до сметы</span></div>
+        </div>
+      </section>
+
+      <!-- ===== Вкладка: Заявка ===== -->
+      <section id="tab-request" class="tab">
+        <h1 class="title">Оставить <span class="accent">заявку</span></h1>
+        <p class="lead">Заполните форму — вернёмся с расчётом в течение часа
+          в рабочее время, смета — за 48 часов.</p>
+
+        <form id="request-form" class="form" novalidate>
+          <label class="field">
+            <span>Ваше имя *</span>
+            <input id="f-name" type="text" placeholder="Как к вам обращаться?" required>
+          </label>
+
+          <label class="field">
+            <span>Телефон или почта *</span>
+            <input id="f-contact" type="text" placeholder="+7 ___ ___-__-__ или e-mail" required>
+          </label>
+
+          <button type="button" id="share-phone" class="btn btn-soft btn-block">
+            📲 Поделиться номером из MAX
+          </button>
+          <p id="phone-hint" class="hint hidden">Номер подставлен из профиля MAX ✓</p>
+
+          <label class="field">
+            <span>Что нужно сделать?</span>
+            <select id="f-service">
+              <option>Лендинг «Старт» + MAX</option>
+              <option>Сайт + MAX + мини-CRM «Бизнес»</option>
+              <option>Мини-приложение MAX (как это)</option>
+              <option>Мини-CRM и личный кабинет</option>
+              <option>ИИ чат-бот</option>
+              <option>SEO и аналитика</option>
+              <option>Поддержка «Забота»</option>
+              <option>Другое</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Пара слов о проекте</span>
+            <textarea id="f-message" rows="3" placeholder="Например: нужна онлайн-запись для стоматологии"></textarea>
+          </label>
+
+          <label class="check">
+            <input id="f-consent" type="checkbox">
+            <span>Согласен с <a href="https://devalab.ru/privacy" data-open-link>политикой конфиденциальности</a>
+              и обработкой персональных данных *</span>
+          </label>
+
+          <button type="submit" class="btn btn-primary btn-block" id="submit-btn">
+            Отправить заявку
+          </button>
+
+          <div id="form-status" class="form-status hidden"></div>
+
+          <p class="fineprint">Заявки сохраняются в базе студии; данные обрабатываются
+            согласно 152-ФЗ. Резервный канал: +7 996 708-28-57.</p>
+        </form>
+      </section>
+
+      <!-- ===== Вкладка: Контакты ===== -->
+      <section id="tab-contacts" class="tab">
+        <h1 class="title">Контакты</h1>
+        <p class="lead">Отвечаем в течение часа в рабочее время
+          (Пн–Пт, 9:00–19:00 по Барнаулу).</p>
+
+        <div class="cards">
+          <a class="card card-link" href="tel:+79967082857" data-open-link>
+            <div class="card-icon">📞</div>
+            <h3>+7 996 708-28-57</h3>
+            <p>Телефон и Telegram — позвоните, поможем сразу</p>
+          </a>
+          <a class="card card-link" href="mailto:ole.g.ko.22@yandex.ru" data-open-link>
+            <div class="card-icon">✉️</div>
+            <h3>ole.g.ko.22@yandex.ru</h3>
+            <p>Почта для заявок и вопросов</p>
+          </a>
+          <div class="card">
+            <div class="card-icon">📍</div>
+            <h3>Барнаул, Партизанская, 70</h3>
+            <p>ТОЦ, офис O2 · ИП Колупанов Олег Алексеевич</p>
+          </div>
+          <a class="card card-link" href="https://devalab.ru" data-open-link>
+            <div class="card-icon">🌐</div>
+            <h3>devalab.ru</h3>
+            <p>Наш сайт с примерами работ и тарифами</p>
+          </a>
+        </div>
+
+        <button id="share-app" class="btn btn-soft btn-block">
+          ↗️ Поделиться приложением в MAX
+        </button>
+      </section>
+    </main>
+
+    <!-- Нижняя навигация -->
+    <nav class="tabbar">
+      <button class="tabbar-btn active" data-tab="tab-services">
+        <span class="tabbar-icon">🛠</span>Услуги
+      </button>
+      <button class="tabbar-btn" data-tab="tab-request">
+        <span class="tabbar-icon">📝</span>Заявка
+      </button>
+      <button class="tabbar-btn" data-tab="tab-contacts">
+        <span class="tabbar-icon">☎️</span>Контакты
+      </button>
+    </nav>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

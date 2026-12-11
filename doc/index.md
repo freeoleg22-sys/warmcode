@@ -12,6 +12,7 @@
 | [environment.md](environment.md) | Переменные окружения, скрипты, база данных |
 | [seo-analytics.md](seo-analytics.md) | Метрика, GA4, 2GIS, верификация, рейтинги, отзывы |
 | [deployment.md](deployment.md) | Развёртывание: PHP-хостинг (основной), VPS, Vercel, Docker |
+| [max-miniapp.md](max-miniapp.md) | Мини-приложение MAX: Bridge API, заявки в MySQL, деплой поддомена |
 
 ## Краткая справка
 

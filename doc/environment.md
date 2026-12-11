@@ -26,16 +26,22 @@ cp .env.example .env   # затем заполните значения
 
 ## Рейтинги на первом экране
 
-Бейджи Яндекс Карты / Google / 2GIS в Hero (`RatingsStrip.tsx`).
+Бейджи с логотипами площадок в Hero (`RatingsStrip.tsx`): Яндекс Карты,
+Google, 2GIS — 5 звёзд + цифра рейтинга + «Рейтинг в Яндексе/Google/2ГИС».
 Пустое значение — бейдж скрыт (не публикуем выдуманные цифры):
 
 | Переменная | Пример |
 | --- | --- |
-| `NEXT_PUBLIC_RATING_YANDEX` | `4.9` |
-| `NEXT_PUBLIC_REVIEWS_YANDEX` | `37` |
+| `NEXT_PUBLIC_RATING_YANDEX` | `5` |
 | `NEXT_PUBLIC_PROFILE_YANDEX_URL` | `https://yandex.ru/maps/org/...` |
-| `NEXT_PUBLIC_RATING_GOOGLE` / `..._REVIEWS_GOOGLE` / `..._PROFILE_GOOGLE_URL` | `5.0` / `12` / `https://g.page/r/...` |
-| `NEXT_PUBLIC_RATING_2GIS` / `..._REVIEWS_2GIS` / `..._PROFILE_2GIS_URL` | `4.8` / `24` / `https://2gis.ru/...` |
+| `NEXT_PUBLIC_RATING_GOOGLE` / `NEXT_PUBLIC_PROFILE_GOOGLE_URL` | `5` / `https://g.page/r/...` |
+| `NEXT_PUBLIC_RATING_2GIS` / `NEXT_PUBLIC_PROFILE_2GIS_URL` | `5` / `https://2gis.ru/...` |
+
+## Мини-приложение MAX
+
+| Переменная | По умолчанию | Описание |
+| --- | --- | --- |
+| `NEXT_PUBLIC_MAX_APP_URL` | `https://max.devalab.ru` | Куда ведёт плавающая кнопка MAX (появляется после прокрутки) |
 
 ## Чат-консультант
 

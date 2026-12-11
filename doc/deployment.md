@@ -70,6 +70,13 @@ public_html/
   проверьте `config.php`);
 - `https://домен/sitemap.xml` и `/robots.txt` открываются.
 
+## Поддомен для мини-приложения MAX
+
+Мини-приложение (папка `maxapp/`, архив `max-deploy.zip`) ставится
+отдельно в корень поддомена `max.devalab.ru` — см.
+[max-miniapp.md](max-miniapp.md). Реквизиты БД те же; `config.php`
+кладётся в папку поддомена (api.php ищет его сначала рядом, затем выше).
+
 ## Вариант 2: VPS (Node-режим)
 
 ```bash
