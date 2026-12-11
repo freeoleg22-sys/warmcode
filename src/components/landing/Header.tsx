@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useScroll, useSpring } from "framer-motion";
-import { ChevronDown, Flame, Menu, Phone } from "lucide-react";
+import { ChevronDown, Menu, Phone } from "lucide-react";
 import {
   Accordion,
   AccordionContent,
@@ -35,6 +35,7 @@ const NAV_GROUPS: NavGroup[] = [
       { href: "#service-crm", label: "Мини-CRM и личный кабинет", price: "в тарифе «Бизнес»" },
       { href: "#service-bots", label: "ИИ чат-боты", price: "от 35 000 ₽" },
       { href: "#service-seo", label: "SEO и аналитика", price: "от 25 000 ₽" },
+      { href: "#service-content", label: "Автопостинг и рассылки MAX", price: "от 30 000 ₽" },
       { href: "#service-integrations", label: "Интеграции и автоматизация", price: "от 25 000 ₽" },
       { href: "#service-care", label: "Поддержка и развитие", price: "от 15 000 ₽/мес" },
     ],
@@ -62,9 +63,13 @@ const NAV_GROUPS: NavGroup[] = [
 function Logo() {
   return (
     <Link href="#top" className="flex items-center gap-2.5" aria-label="Тёплый Код — на главный экран">
-      <span className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-amber-400 shadow-lg shadow-orange-500/30">
-        <Flame className="size-5 text-[#1a130c]" strokeWidth={2.5} />
-      </span>
+      {/* Логотип: оранжевый круг с пламенем (public/logo.png) */}
+      <img
+        src="/logo.png"
+        alt=""
+        aria-hidden="true"
+        className="size-9 rounded-full shadow-lg shadow-orange-500/30"
+      />
       <span className="font-display text-base font-bold tracking-tight text-foreground">
         Тёплый<span className="text-brand">Код</span>
       </span>

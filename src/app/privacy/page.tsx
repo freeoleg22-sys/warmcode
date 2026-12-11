@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Flame } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Политика конфиденциальности — Тёплый Код",
@@ -70,7 +69,7 @@ const SECTIONS = [
 
 export default function PrivacyPage() {
   return (
-    <main className="relative min-h-screen">
+    <main className="relative min-h-screen overflow-hidden">
       <div className="pointer-events-none absolute -top-40 left-1/2 h-[420px] w-[720px] -translate-x-1/2 animate-sun-glow rounded-full bg-orange-500/10 blur-[140px]" />
 
       <div className="mx-auto w-full max-w-3xl px-4 py-14 sm:px-6 lg:px-8">
@@ -79,9 +78,12 @@ export default function PrivacyPage() {
           className="mb-10 inline-flex items-center gap-2.5"
           aria-label="На главную"
         >
-          <span className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-amber-400 shadow-lg shadow-orange-500/30">
-            <Flame className="size-5 text-[#1a130c]" strokeWidth={2.5} />
-          </span>
+          <img
+            src="/logo.png"
+            alt=""
+            aria-hidden="true"
+            className="size-9 rounded-full shadow-lg shadow-orange-500/30"
+          />
           <span className="font-display text-base font-bold tracking-tight text-foreground">
             Тёплый<span className="text-brand">Код</span>
           </span>
