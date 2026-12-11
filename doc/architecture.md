@@ -11,11 +11,24 @@
   │         Pricing → Reviews → Faq → ContactSection (+ согласие 152-ФЗ) →
   │         Footer; /privacy — политика конфиденциальности
   │
-  ├── BotWidget (client) ──POST /api/chat (Node) или /chat.php (PHP)──► ИИ-провайдер
+  ├── MaxFloatButton (client) — официальный логотип MAX + подсказка;
+  │     ведёт на мини-приложение (диплинк бота max.ru/<bot>?startapp)
+  ├── ContactSection (client) ──POST /request.php──► site_requests (MySQL)
+  │     запасной вариант — mailto:ole.g.ko.22@yandex.ru
   ├── Analytics (client) ── Яндекс.Метрика + GA4 (при заданных ID в .env)
-  ├── MaxWidget (client)  — демо мини-приложения MAX, работает локально
-  └── ContactSection      — форма заявки → mailto:ole.g.ko.22@yandex.ru
+  └── MaxWidget (client)  — демо мини-приложения MAX, работает локально
+
+Мини-приложение MAX (maxapp/, открывается внутри MAX)
+  ├── вкладка «ИИ» ──POST maxapp/chat.php──► llm.php ──► модель (LLM_* из config.php)
+  └── вкладка «Заявка» ──POST maxapp/api.php──► maxapp_requests (MySQL)
+
+Чат-бот MAX
+  └── вебхук bot.php ──► bot_messages, bot_requests; ответ через llm.php
 ```
+
+ИИ-консультант живёт в мини-приложении и боте; на сайте отдельного
+чат-виджета нет. База данных одна, таблицы — отдельные по каналам
+(см. [database.md](database.md)).
 
 ## Два режима развёртывания
 

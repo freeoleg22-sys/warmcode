@@ -3,79 +3,33 @@
  *
  * MAX Bridge (https://dev.max.ru/docs/webapps/bridge/):
  *   window.WebApp доступен после подключения https://st.max.ru/js/max-web-app.js
- *   — initData / initDataUnsafe  данные запуска (user, start_param)
- *   — requestContact()           номер телефона из профиля MAX (нативный диалог)
+ *   — initData / initDataUnsafe  данные запуска (пользователь MAX)
+ *   — requestContact()           номер телефона из профиля MAX
  *   — enableClosingConfirmation  защита заполненной формы при закрытии
  *   — BackButton                 «Назад» в шапке MAX: возврат на главную
  *   — HapticFeedback             тактильный отклик
  *   — openLink / shareMaxContent ссылки и шеринг
  *
- * Вне MAX (открыто в браузере) приложение работает в деградированном
- * режиме: ручное заполнение формы, заявки всё равно сохраняются в БД.
+ * Вне MAX приложение работает в деградированном режиме: форма
+ * заполняется вручную, заявки всё равно сохраняются в базу.
  */
 (function () {
   "use strict";
 
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
   var wa = typeof window.WebApp !== "undefined" ? window.WebApp : null;
   var inMax = !!(wa && wa.initDataUnsafe && wa.initDataUnsafe.user);
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---------- Список услуг (вкладка «Услуги») ---------- */
-  var SERVICES = [
-    { icon: "🚀", title: "Лендинги и промо-сайты", desc: "Одностраничник под рекламу: цепляет с первого экрана и собирает заявки.", price: "от 70 000 ₽" },
-    { icon: "🏢", title: "Корпоративные сайты и каталоги", desc: "Многостраничный сайт с каталогом услуг и страницами команды.", price: "от 120 000 ₽" },
-    { icon: "📱", title: "Мини-приложения MAX", desc: "Витрина, запись и оплата внутри мессенджера — как это приложение.", price: "от 45 000 ₽" },
-    { icon: "🗄️", title: "Мини-CRM и личный кабинет", desc: "Единая база клиентов: заявки, расписания, рассылки, оплаты.", price: "в тарифе «Бизнес»" },
-    { icon: "🤖", title: "ИИ чат-боты", desc: "Отвечают 24/7, записывают клиентов и передают сложное менеджеру.", price: "от 35 000 ₽" },
-    { icon: "📊", title: "SEO и аналитика", desc: "Метрика, GA4, 2GIS: отзывы и рейтинги работают на вас.", price: "от 25 000 ₽" },
-    { icon: "📰", title: "Автопостинг и рассылки MAX", desc: "Статьи и рассылки на автопилоте — сайт продаёт сам себя.", price: "от 30 000 ₽" },
-    { icon: "🔗", title: "Интеграции и автоматизация", desc: "Сайт, MAX, база данных и таблицы в едином контуре.", price: "от 25 000 ₽" },
-    { icon: "🤝", title: "Поддержка и развитие", desc: "Правки, мониторинг, бэкапы и отчёты после запуска.", price: "от 15 000 ₽/мес" }
-  ];
-
-  var list = document.getElementById("services-list");
-  list.innerHTML = SERVICES.map(function (s) {
-    return '<div class="card svc">' +
-      '<span class="card-icon">' + s.icon + '</span>' +
-      '<span class="svc-body"><b>' + s.title + '</b><p>' + s.desc + '</p>' +
-      '<span class="svc-price">' + s.price + '</span></span></div>';
-  }).join("");
-
-  /* ---------- Вкладки + BackButton ---------- */
-  var tabbar = document.querySelector(".tabbar");
-
-  function switchTab(id) {
-    document.querySelectorAll(".tab").forEach(function (t) {
-      t.classList.toggle("active", t.id === id);
-    });
-    tabbar.querySelectorAll("[data-tab]").forEach(function (b) {
-      b.classList.toggle("active", b.getAttribute("data-tab") === id);
-    });
-    window.scrollTo(0, 0);
-
-    /* Кнопка «Назад» в шапке MAX: на главной скрыта, в разделах — возврат */
-    if (inMax && wa.BackButton) {
-      try {
-        if (id === "tab-home") { wa.BackButton.hide(); } else { wa.BackButton.show(); }
-      } catch (e) { /* не поддерживается платформой */ }
-    }
-  }
-
-  tabbar.addEventListener("click", function (e) {
-    var btn = e.target.closest("[data-tab]");
-    if (!btn) return;
-    switchTab(btn.getAttribute("data-tab"));
-    haptic("selection");
-  });
-
-  document.addEventListener("click", function (e) {
-    var btn = e.target.closest("[data-goto]");
-    if (!btn) return;
-    switchTab(btn.getAttribute("data-goto"));
-    haptic("light");
-  });
-
-  if (inMax && wa.BackButton) {
-    try { wa.BackButton.onClick(function () { switchTab("tab-home"); }); } catch (e) {}
+  /* ---------- Уведомления ---------- */
+  var toastEl = $("#toast");
+  function toast(text, kind) {
+    toastEl.textContent = text;
+    toastEl.className = "toast is-show" + (kind ? " toast-" + kind : "");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { toastEl.classList.remove("is-show"); }, 4200);
   }
 
   function haptic(type) {
@@ -88,27 +42,148 @@
       } else {
         wa.HapticFeedback.impactOccurred(type || "light");
       }
-    } catch (e) {}
+    } catch (e) { /* платформа может не поддерживать */ }
   }
 
-  /* ---------- MAX Bridge: пользователь ---------- */
+  /* ---------- Услуги ---------- */
+  var SERVICES = [
+    { icon: "i-layout", title: "Лендинги и промо-сайты", desc: "Одностраничник под рекламу: цепляет с первого экрана и собирает заявки.", price: "от 70 000 ₽" },
+    { icon: "i-building", title: "Корпоративные сайты и каталоги", desc: "Многостраничный сайт с каталогом услуг и страницами команды.", price: "от 120 000 ₽" },
+    { icon: "i-phone-device", title: "Мини-приложения MAX", desc: "Витрина, запись и оплата внутри мессенджера — как это приложение.", price: "от 45 000 ₽" },
+    { icon: "i-db", title: "Мини-CRM и личный кабинет", desc: "Единая база клиентов: заявки, расписания, рассылки, оплаты.", price: "в тарифе «Бизнес»" },
+    { icon: "i-bot", title: "ИИ-чат-боты", desc: "Отвечают круглосуточно, записывают клиентов и передают сложное менеджеру.", price: "от 35 000 ₽" },
+    { icon: "i-chart", title: "SEO и аналитика", desc: "Метрика, GA4, 2ГИС: отзывы и рейтинги работают на вас.", price: "от 25 000 ₽" },
+    { icon: "i-news", title: "Автопостинг и рассылки MAX", desc: "Статьи и рассылки на автопилоте — сайт продаёт сам себя.", price: "от 30 000 ₽" },
+    { icon: "i-link", title: "Интеграции и автоматизация", desc: "Сайт, MAX, база данных и таблицы в едином контуре.", price: "от 25 000 ₽" },
+    { icon: "i-heart", title: "Поддержка и развитие", desc: "Правки, мониторинг, бэкапы и отчёты после запуска.", price: "от 15 000 ₽/мес" }
+  ];
+
+  function icon(id) {
+    return '<svg class="icon" aria-hidden="true"><use href="#' + id + '"/></svg>';
+  }
+
+  $("#services-list").innerHTML = SERVICES.map(function (s) {
+    return '<div class="row svc">' +
+      '<span class="row-icon">' + icon(s.icon) + "</span>" +
+      '<span class="svc-body"><b>' + s.title + "</b><p>" + s.desc + "</p>" +
+      '<span class="svc-price">' + s.price + "</span></span></div>";
+  }).join("");
+
+  /* ---------- Вкладки ---------- */
+  var tabbar = $(".tabbar");
+  var indicator = $(".tab-indicator");
+  var ORDER = ["tab-home", "tab-services", "tab-ai", "tab-request"];
+  var current = "tab-home";
+
+  function placeIndicator() {
+    var active = $(".tabbtn.is-active", tabbar);
+    if (!active) return;
+    var bar = tabbar.getBoundingClientRect();
+    var rect = active.getBoundingClientRect();
+    indicator.style.width = rect.width + "px";
+    indicator.style.transform = "translateX(" + (rect.left - bar.left) + "px)";
+  }
+
+  function switchTab(id) {
+    var forward = ORDER.indexOf(id) > ORDER.indexOf(current);
+    current = id;
+
+    $$(".tab").forEach(function (t) { t.classList.remove("is-active"); });
+    var next = document.getElementById(id);
+    if (next) {
+      /* Перезапуск анимации появления */
+      void next.offsetWidth;
+      next.classList.add("is-active");
+      next.style.setProperty("--dir", forward ? "1" : "-1");
+    }
+    $$(".tabbtn", tabbar).forEach(function (b) {
+      b.classList.toggle("is-active", b.getAttribute("data-tab") === id);
+    });
+    placeIndicator();
+    window.scrollTo(0, 0);
+
+    if (inMax && wa.BackButton) {
+      try {
+        if (id === "tab-home") { wa.BackButton.hide(); } else { wa.BackButton.show(); }
+      } catch (e) { /* не поддерживается */ }
+    }
+  }
+
+  tabbar.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-tab]");
+    if (!btn) return;
+    switchTab(btn.getAttribute("data-tab"));
+    haptic("selection");
+  });
+
+  /* Переходы по кнопкам внутри страниц */
+  document.addEventListener("click", function (e) {
+    var trigger = e.target.closest("[data-goto]");
+    if (!trigger) return;
+    switchTab(trigger.getAttribute("data-goto"));
+    haptic("light");
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    var trigger = e.target.closest("[data-goto]");
+    if (!trigger || trigger.tagName === "BUTTON") return;
+    e.preventDefault();
+    switchTab(trigger.getAttribute("data-goto"));
+  });
+
+  if (inMax && wa.BackButton) {
+    try { wa.BackButton.onClick(function () { switchTab("tab-home"); }); } catch (e) {}
+  }
+  window.addEventListener("resize", placeIndicator);
+  placeIndicator();
+
+  /* ---------- Счётчики статистики ---------- */
+  var counters = $$("[data-count]");
+  function runCounter(el) {
+    var target = Number(el.getAttribute("data-count")) || 0;
+    var suffix = el.getAttribute("data-suffix") || "";
+    if (reduceMotion) { el.textContent = target + suffix; return; }
+    var start = performance.now();
+    var duration = 1100;
+    (function tick(now) {
+      var p = Math.min(1, (now - start) / duration);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(eased * target) + suffix;
+      if (p < 1) requestAnimationFrame(tick);
+    })(start);
+  }
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          runCounter(entry.target);
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.6 });
+    counters.forEach(function (el) { io.observe(el); });
+  } else {
+    counters.forEach(runCounter);
+  }
+
+  /* ---------- Пользователь MAX ---------- */
   if (inMax) {
     var user = wa.initDataUnsafe.user;
-    document.getElementById("user-card").classList.remove("hidden");
-    document.getElementById("user-name").textContent = user.first_name || user.username || "друг";
-    if (user.photo_url) document.getElementById("user-photo").src = user.photo_url;
+    $("#user-card").classList.remove("is-hidden");
+    $("#user-name").textContent = user.first_name || user.username || "друг";
+    if (user.photo_url) $("#user-photo").src = user.photo_url;
 
-    var nameInput = document.getElementById("f-name");
+    var nameInput = $("#f-name");
     if (!nameInput.value && (user.first_name || user.last_name)) {
       nameInput.value = [user.first_name, user.last_name].filter(Boolean).join(" ");
     }
     try { wa.enableClosingConfirmation(); } catch (e) {}
   } else {
-    document.getElementById("browser-note").classList.remove("hidden");
+    $("#browser-note").classList.remove("is-hidden");
   }
 
-  /* ---------- Открытие ссылок через MAX ---------- */
-  document.querySelectorAll("[data-open-link]").forEach(function (a) {
+  /* ---------- Ссылки через MAX ---------- */
+  $$("[data-open-link]").forEach(function (a) {
     a.addEventListener("click", function (e) {
       var url = a.getAttribute("href");
       if (!inMax || !wa.openLink || url.indexOf("tel:") === 0) return;
@@ -117,26 +192,52 @@
     });
   });
 
-  /* ---------- Чат с ИИ-консультантом (вкладка «ИИ») ---------- */
-  var chatLog = document.getElementById("chat-log");
-  var chatQuick = document.getElementById("chat-quick");
-  var chatForm = document.getElementById("chat-form");
-  var chatInput = document.getElementById("chat-input");
-  var chatSend = chatForm.querySelector(".chat-send");
+  /* ---------- Чат с ИИ-консультантом ---------- */
+  var chatLog = $("#chat-log");
+  var chatQuick = $("#chat-quick");
+  var chatForm = $("#chat-form");
+  var chatInput = $("#chat-input");
+  var chatSend = $(".chat-send", chatForm);
   var chatHistory = [];
   var chatBusy = false;
 
-  var GREETING = "Привет! Я ИИ-консультант студии «Тёплый Код». Расскажу про услуги, тарифы и сроки — спросите меня о чём угодно.";
-  var QUICK = ["Сколько стоит лендинг?", "Что входит в тариф «Бизнес»?", "Что такое мини-CRM?", "Как оставить заявку?"];
-  var FALLBACK = "Кажется, я немного перегрелся и не смог ответить. Позвоните: +7 996 708-28-57 — поможем сразу.";
+  var GREETING = "Привет! Я ИИ-консультант студии «Тёплый Код». Отвечу на вопросы об услугах, ценах и сроках.";
+  var QUICK = ["Сколько стоит лендинг?", "Что входит в «Бизнес»?", "Что такое мини-CRM?", "Как оставить заявку?"];
+  var FALLBACK = "Не получилось ответить. Позвоните: +7 996 708-28-57 — поможем сразу.";
+
+  function scrollChat() {
+    chatLog.scrollTop = chatLog.scrollHeight;
+  }
 
   function addMsg(text, who) {
     var el = document.createElement("div");
     el.className = "msg msg-" + who;
     el.textContent = text;
     chatLog.appendChild(el);
-    chatLog.scrollTop = chatLog.scrollHeight;
+    scrollChat();
     return el;
+  }
+
+  /* Ответ появляется печатанием; касание — показать сразу */
+  function typeMsg(el, text, done) {
+    if (reduceMotion) { el.textContent = text; done && done(); return; }
+    var i = 0;
+    el.textContent = "";
+    var finish = function () {
+      clearInterval(timer);
+      el.textContent = text;
+      chatLog.removeEventListener("click", finish);
+      scrollChat();
+      done && done();
+    };
+    var timer = setInterval(function () {
+      i += 2;
+      el.textContent = text.slice(0, i);
+      scrollChat();
+      if (i >= text.length) finish();
+    }, 16);
+    chatLog.addEventListener("click", finish, { once: true });
+    el._finish = finish;
   }
 
   function renderQuick() {
@@ -163,15 +264,15 @@
     if (chatBusy) return;
     chatBusy = true;
     chatInput.value = "";
-    addMsg(text, "user");
     chatQuick.innerHTML = "";
     chatSend.disabled = true;
+    addMsg(text, "user");
 
     var typing = document.createElement("div");
-    typing.className = "msg msg-bot msg-typing";
+    typing.className = "msg msg-bot typing";
     typing.innerHTML = "<i></i><i></i><i></i>";
     chatLog.appendChild(typing);
-    chatLog.scrollTop = chatLog.scrollHeight;
+    scrollChat();
 
     fetch("chat.php", {
       method: "POST",
@@ -180,34 +281,36 @@
     })
       .then(function (r) { return r.json(); })
       .then(function (data) {
-        var reply = data && typeof data.reply === "string" ? data.reply : "";
         typing.remove();
+        var reply = data && typeof data.reply === "string" ? data.reply : "";
         var answer = reply || FALLBACK;
-        addMsg(answer, "bot");
+        var el = addMsg("", "bot");
         chatHistory.push({ role: "user", content: text }, { role: "assistant", content: answer });
+        typeMsg(el, answer, function () {
+          chatBusy = false;
+          chatSend.disabled = false;
+          if (chatHistory.length <= 4) renderQuick();
+        });
         haptic(reply ? "success" : "error");
-        if (chatHistory.length <= 4) renderQuick();
       })
       .catch(function () {
         typing.remove();
         addMsg(FALLBACK, "bot");
-        haptic("error");
-      })
-      .finally(function () {
         chatBusy = false;
         chatSend.disabled = false;
+        haptic("error");
       });
   }
 
-  /* ---------- Поделиться номером телефона из MAX ---------- */
-  var shareBtn = document.getElementById("share-phone");
-  var contactInput = document.getElementById("f-contact");
-  var phoneHint = document.getElementById("phone-hint");
+  /* ---------- Номер телефона из MAX ---------- */
+  var shareBtn = $("#share-phone");
+  var contactInput = $("#f-contact");
+  var phoneHint = $("#phone-hint");
   var phoneAuth = null;
 
   shareBtn.addEventListener("click", function () {
     if (!inMax || !wa.requestContact) {
-      showStatus("Откройте приложение из MAX, чтобы поделиться номером — или введите его вручную.", "err");
+      toast("Откройте приложение из MAX, чтобы поделиться номером, или введите его вручную.", "err");
       contactInput.focus();
       return;
     }
@@ -216,35 +319,38 @@
       .then(function (res) {
         phoneAuth = { authDate: res.authDate, hash: res.hash };
         contactInput.value = (res.phone || "").replace(/^7/, "+7");
-        phoneHint.classList.remove("hidden");
+        phoneHint.classList.remove("is-hidden");
         haptic("success");
       })
       .catch(function () {
-        showStatus("Номер не передан — введите его вручную, это займёт секунду.", "err");
+        toast("Номер не передан — введите его вручную.", "err");
         haptic("error");
       })
       .finally(function () { shareBtn.disabled = false; });
   });
 
-  /* ---------- Отправка заявки ---------- */
-  var form = document.getElementById("request-form");
-  var submitBtn = document.getElementById("submit-btn");
-  var statusBox = document.getElementById("form-status");
+  /* ---------- Заявка ---------- */
+  var form = $("#request-form");
+  var submitBtn = $("#submit-btn");
+  var submitLabel = $("#submit-label");
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
 
-    var name = document.getElementById("f-name").value.trim();
+    var name = $("#f-name").value.trim();
     var contact = contactInput.value.trim();
-    var service = document.getElementById("f-service").value;
-    var message = document.getElementById("f-message").value.trim();
-    var consent = document.getElementById("f-consent").checked;
+    var service = $("#f-service").value;
+    var message = $("#f-message").value.trim();
+    var consent = $("#f-consent").checked;
 
-    if (!name || !contact) { showStatus("Заполните имя и контакт для связи.", "err"); haptic("error"); return; }
-    if (!consent) { showStatus("Нужно согласие с политикой конфиденциальности.", "err"); haptic("error"); return; }
+    if (!name || !contact) { toast("Заполните имя и контакт для связи.", "err"); haptic("error"); return; }
+    if (!consent) { toast("Нужно согласие с политикой конфиденциальности.", "err"); haptic("error"); return; }
 
     submitBtn.disabled = true;
-    submitBtn.textContent = "Отправляем…";
+    submitLabel.textContent = "Отправляем";
+    var spinner = document.createElement("span");
+    spinner.className = "spinner";
+    submitBtn.appendChild(spinner);
 
     fetch("api.php", {
       method: "POST",
@@ -259,36 +365,30 @@
       .then(function (r) { return r.json(); })
       .then(function (data) {
         if (data && data.ok) {
-          showStatus("✅ Заявка №" + data.id + " принята! Ответим в течение часа в рабочее время. Смета — за 48 часов.", "ok");
+          toast("Заявка №" + data.id + " принята. Ответим в течение часа в рабочее время.", "ok");
           form.reset();
-          phoneHint.classList.add("hidden");
+          phoneHint.classList.add("is-hidden");
           phoneAuth = null;
           haptic("success");
         } else {
-          showStatus(((data && data.error) || "Ошибка отправки.") + " Позвоните: +7 996 708-28-57 — поможем сразу.", "err");
+          toast(((data && data.error) || "Не удалось отправить.") + " Позвоните: +7 996 708-28-57.", "err");
           haptic("error");
         }
       })
       .catch(function () {
-        showStatus("Нет связи с сервером. Позвоните: +7 996 708-28-57 — поможем сразу.", "err");
+        toast("Нет связи с сервером. Позвоните: +7 996 708-28-57.", "err");
         haptic("error");
       })
       .finally(function () {
+        spinner.remove();
         submitBtn.disabled = false;
-        submitBtn.textContent = "Отправить заявку";
+        submitLabel.textContent = "Отправить заявку";
       });
   });
 
-  function showStatus(text, kind) {
-    statusBox.textContent = text;
-    statusBox.className = "form-status " + kind;
-    clearTimeout(showStatus._t);
-    showStatus._t = setTimeout(function () { statusBox.classList.add("hidden"); }, 9000);
-  }
-
   /* ---------- Поделиться приложением ---------- */
-  document.getElementById("share-app").addEventListener("click", function () {
-    var text = "Мини-приложение веб-студии «Тёплый Код» в MAX: услуги, ИИ-консультант, заявка за минуту.";
+  $("#share-app").addEventListener("click", function () {
+    var text = "Мини-приложение веб-студии «Тёплый Код» в MAX: услуги, ИИ-консультант и заявка за минуту.";
     var link = "https://max.ru/se15293351_bot?startapp";
     if (inMax && wa.shareMaxContent) {
       wa.shareMaxContent({ text: text, link: link }).then(function (res) {
@@ -300,7 +400,7 @@
       navigator.share({ title: "Тёплый Код в MAX", text: text, url: link }).catch(function () {});
     } else if (navigator.clipboard) {
       navigator.clipboard.writeText(link).then(function () {
-        showStatus("Ссылка скопирована: " + link, "ok");
+        toast("Ссылка скопирована", "ok");
       });
     }
   });

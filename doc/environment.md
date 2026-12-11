@@ -47,7 +47,7 @@ Google, 2GIS — 5 звёзд + цифра рейтинга + «Рейтинг �
 
 | Переменная | Описание |
 | --- | --- |
-| `NEXT_PUBLIC_CHAT_ENDPOINT` | Куда шлёт запрос виджет: `/api/chat` (Node) или `/chat.php` (PHP-хостинг) |
+| `NEXT_PUBLIC_REQUEST_ENDPOINT` | Куда форма сайта отправляет заявку: `/request.php` (PHP-хостинг, общая база). Если недоступен — заявка уходит через почтовую программу |
 | `ZAI_BASE_URL` | Адрес API ИИ-провайдера. Пусто — SDK берёт подключение из `.z-ai-config` |
 | `ZAI_API_KEY` | Ключ доступа к API |
 | `ZAI_CHAT_ID` / `ZAI_USER_ID` / `ZAI_TOKEN` | Опциональные служебные заголовки провайдера |
@@ -72,7 +72,9 @@ Google, 2GIS — 5 звёзд + цифра рейтинга + «Рейтинг �
 | `LLM_HISTORY_LIMIT` | Сколько последних сообщений помнить |
 | `SYSTEM_PROMPT` | Системный промпт консультанта |
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_CHARSET` | Реквизиты MySQL (Timeweb: `localhost`, база `cb43486_devalab`, utf8mb4) |
-| `MAX_BOT_TOKEN` | Токен чат-бота MAX для проверки подписи initData |
+| `MAX_BOT_TOKEN` | Токен чат-бота MAX: проверка подписи initData и отправка ответов бота |
+| `MAX_APP_URL` | Адрес мини-приложения — кнопка в приветствии бота |
+| `MAX_WEBHOOK_SECRET` | Секрет вебхука бота (заголовок `X-Max-Bot-Api-Secret`); пусто — проверка не выполняется |
 | `ALLOWED_ORIGINS` | Домены, с которых можно обращаться к `chat.php` и `api.php` |
 
 ## База данных

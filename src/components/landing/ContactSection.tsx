@@ -56,14 +56,40 @@ const CONTACTS = [
   },
 ];
 
+/* Куда отправляется заявка: PHP-обработчик на хостинге (общая база).
+   Если он недоступен — заявка уходит запасным способом через почтовую программу. */
+const REQUEST_ENDPOINT = process.env.NEXT_PUBLIC_REQUEST_ENDPOINT?.trim() || "/request.php";
+
 export function ContactSection() {
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
   const [service, setService] = useState(SERVICE_OPTIONS[0]);
   const [message, setMessage] = useState("");
   const [consent, setConsent] = useState(false);
+  const [sending, setSending] = useState(false);
 
-  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const sendViaMail = () => {
+    const subject = `Заявка с сайта: ${service}`;
+    const body = [
+      `Имя: ${name.trim()}`,
+      `Контакт: ${contact.trim()}`,
+      `Услуга: ${service}`,
+      message.trim() ? `Сообщение: ${message.trim()}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    window.location.href = `mailto:ole.g.ko.22@yandex.ru?subject=${encodeURIComponent(
+      subject
+    )}&body=${encodeURIComponent(body)}`;
+
+    toast({
+      title: "Заявка подготовлена",
+      description: "Открываем вашу почтовую программу — письмо уже заполнено.",
+    });
+  };
+
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (!name.trim() || !contact.trim()) {
@@ -84,24 +110,42 @@ export function ContactSection() {
       return;
     }
 
-    const subject = `Заявка с сайта: ${service}`;
-    const body = [
-      `Имя: ${name.trim()}`,
-      `Контакт: ${contact.trim()}`,
-      `Услуга: ${service}`,
-      message.trim() ? `Сообщение: ${message.trim()}` : "",
-    ]
-      .filter(Boolean)
-      .join("\n");
+    if (sending) return;
+    setSending(true);
 
-    window.location.href = `mailto:ole.g.ko.22@yandex.ru?subject=${encodeURIComponent(
-      subject
-    )}&body=${encodeURIComponent(body)}`;
+    try {
+      const res = await fetch(REQUEST_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.trim(),
+          contact: contact.trim(),
+          service,
+          message: message.trim(),
+          company: "", /* скрытое поле-ловушка — всегда пустое */
+        }),
+      });
+      const data: unknown = await res.json();
+      const id =
+        typeof data === "object" && data !== null && "ok" in data && (data as { ok: unknown }).ok === true
+          ? Number((data as { id?: unknown }).id ?? 0)
+          : 0;
 
-    toast({
-      title: "Заявка подготовлена",
-      description: "Открываем вашу почтовую программу — письмо уже заполнено.",
-    });
+      if (!res.ok || !(id > 0)) throw new Error("request endpoint unavailable");
+
+      toast({
+        title: `Заявка №${id} принята`,
+        description: "Ответим в течение часа в рабочее время. Смета — за 48 часов.",
+      });
+      setName("");
+      setContact("");
+      setMessage("");
+      setConsent(false);
+    } catch {
+      sendViaMail();
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -276,15 +320,16 @@ export function ContactSection() {
             <Button
               type="submit"
               size="lg"
-              className="h-12 w-full bg-gradient-to-r from-orange-500 to-amber-400 text-base font-bold text-[#1a130c] shadow-xl shadow-orange-500/25 transition-transform hover:scale-[1.01] hover:from-orange-400 hover:to-amber-300"
+              disabled={sending}
+              className="h-12 w-full bg-gradient-to-r from-orange-500 to-amber-400 text-base font-bold text-[#1a130c] shadow-xl shadow-orange-500/25 transition-transform hover:scale-[1.01] hover:from-orange-400 hover:to-amber-300 disabled:opacity-60"
             >
               <Send className="size-4.5" />
-              Отправить заявку
+              {sending ? "Отправляем…" : "Отправить заявку"}
             </Button>
 
             <p className="text-center text-xs leading-relaxed text-faint">
-              Заявка откроется в вашей почтовой программе на адрес
-              ole.g.ko.22@yandex.ru.
+              Заявка сохраняется в базе студии. Персональные данные обрабатываются
+              согласно политике конфиденциальности.
             </p>
           </motion.form>
         </div>

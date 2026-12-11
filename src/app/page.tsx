@@ -14,7 +14,6 @@ import { Reviews } from "@/components/landing/Reviews";
 import { Faq } from "@/components/landing/Faq";
 import { ContactSection } from "@/components/landing/ContactSection";
 import { Footer } from "@/components/landing/Footer";
-import { BotWidget } from "@/components/landing/BotWidget";
 import { MaxFloatButton } from "@/components/landing/MaxFloatButton";
 import { MaxWidget } from "@/components/landing/MaxWidget";
 
@@ -39,7 +38,6 @@ export default function Home() {
       </main>
       <Footer />
       <SpotlightTracker />
-      <BotWidget />
       <MaxFloatButton />
       <MaxWidget />
     </div>
