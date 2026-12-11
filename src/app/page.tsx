@@ -15,11 +15,12 @@ import { Faq } from "@/components/landing/Faq";
 import { ContactSection } from "@/components/landing/ContactSection";
 import { Footer } from "@/components/landing/Footer";
 import { BotWidget } from "@/components/landing/BotWidget";
+import { MaxFloatButton } from "@/components/landing/MaxFloatButton";
 import { MaxWidget } from "@/components/landing/MaxWidget";
 
 export default function Home() {
   return (
-    <div className="flex min-h-screen flex-col bg-background font-sans text-foreground antialiased">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-background font-sans text-foreground antialiased">
       <Header />
       <main className="flex-1">
         <Hero />
@@ -39,6 +40,7 @@ export default function Home() {
       <Footer />
       <SpotlightTracker />
       <BotWidget />
+      <MaxFloatButton />
       <MaxWidget />
     </div>
   );
