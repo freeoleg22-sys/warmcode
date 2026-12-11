@@ -55,9 +55,25 @@ Google, 2GIS — 5 звёзд + цифра рейтинга + «Рейтинг �
 | `AI_CONSULTANT_TEMPERATURE` | Творческая свобода 0–1 (по умолчанию `0.4`) |
 | `AI_CONSULTANT_HISTORY_LIMIT` | Сколько последних сообщений помнить (по умолчанию `8`) |
 
-`ZAI_*` и `AI_CONSULTANT_*` работают в Node-режиме. На PHP-хостинге
-те же значения вписываются в `public/config.php` (шаблон —
-`public/config.example.php`; системный промпт тоже правится там).
+`ZAI_*` и `AI_CONSULTANT_*` работают только в Node-режиме.
+
+### Единый config.php (PHP-хостинг)
+
+На хостинге все секреты — в одном файле `config.php` в корне сайта
+(шаблон — `public/config.example.php`). Его читают `chat.php`, `db.php`
+и файлы мини-приложения в папке `maxapp/`.
+
+| Переменная | Назначение |
+| --- | --- |
+| `LLM_BASE_URL` | Адрес OpenAI-совместимого API (к нему добавляется `/chat/completions`) |
+| `LLM_API_KEY` | Ключ доступа к API |
+| `LLM_MODEL` | Модель ответов |
+| `LLM_TEMPERATURE` | Творческая свобода ответа, 0–1 |
+| `LLM_HISTORY_LIMIT` | Сколько последних сообщений помнить |
+| `SYSTEM_PROMPT` | Системный промпт консультанта |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_CHARSET` | Реквизиты MySQL (Timeweb: `localhost`, база `cb43486_devalab`, utf8mb4) |
+| `MAX_BOT_TOKEN` | Токен чат-бота MAX для проверки подписи initData |
+| `ALLOWED_ORIGINS` | Домены, с которых можно обращаться к `chat.php` и `api.php` |
 
 ## База данных
 

@@ -8,12 +8,12 @@
  *
  * 1. Валидирует initData подписью HMAC-SHA256 по официальному алгоритму MAX
  *    (https://dev.max.ru/docs/webapps/validation/) — если в config.php задан
- *    maxBotToken.
+ *    MAX_BOT_TOKEN.
  * 2. Сохраняет заявку в таблицу max_requests базы MySQL (реквизиты —
- *    в config.php, ключ 'db'). Таблица создаётся автоматически.
+ *    DB_* в едином config.php в корне сайта). Таблица создаётся автоматически.
  *
- * Конфиг ищется рядом и выше по дереву каталогов (поддомен max.devalab.ru
- * живёт в своей папке рядом с папкой основного сайта на Timeweb).
+ * Конфиг ищется в своей папке и выше по дереву каталогов, поэтому
+ * приложение работает и в подпапке maxapp/, и в корне поддомена.
  *
  * Требования: PHP 8.1+, PDO MySQL, utf8mb4.
  */
@@ -22,7 +22,7 @@ declare(strict_types=1);
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 
-/* ---------- Конфиг: рядом, затем выше (папки поддомена и основного сайта — соседи) ---------- */
+/* ---------- Конфиг: единый config.php в корне сайта (в своей папке, затем выше) ---------- */
 function load_config(): array
 {
     $candidates = [
@@ -47,10 +47,14 @@ try {
     exit;
 }
 
-/* ---------- CORS ---------- */
+/* ---------- CORS: домены из ALLOWED_ORIGINS ---------- */
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-if (!empty($config['allowedOrigin']) && $origin !== '') {
-    header('Access-Control-Allow-Origin: ' . $config['allowedOrigin']);
+$allowedOrigins = $config['ALLOWED_ORIGINS'] ?? [];
+if (is_string($allowedOrigins)) {
+    $allowedOrigins = [$allowedOrigins];
+}
+if ($origin !== '' && in_array($origin, $allowedOrigins, true)) {
+    header('Access-Control-Allow-Origin: ' . $origin);
     header('Vary: Origin');
 }
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
@@ -170,7 +174,7 @@ if ($initData !== '') {
     }
 }
 
-$botToken = (string) ($config['maxBotToken'] ?? '');
+$botToken = trim((string) ($config['MAX_BOT_TOKEN'] ?? ''));
 $validated = 0;
 
 if ($botToken !== '' && $initData !== '') {
@@ -197,9 +201,14 @@ if ($botToken !== '' && $initData !== '') {
 
 /* ---------- Сохранение в MySQL ---------- */
 try {
-    $dbConfig = $config['db'];
-    $dsn = "mysql:host={$dbConfig['host']};port={$dbConfig['port']};dbname={$dbConfig['name']};charset={$dbConfig['charset']}";
-    $pdo = new PDO($dsn, $dbConfig['user'], $dbConfig['password'], [
+    $dsn = sprintf(
+        'mysql:host=%s;port=%d;dbname=%s;charset=%s',
+        $config['DB_HOST'] ?? 'localhost',
+        (int) ($config['DB_PORT'] ?? 3306),
+        $config['DB_NAME'] ?? '',
+        $config['DB_CHARSET'] ?? 'utf8mb4'
+    );
+    $pdo = new PDO($dsn, $config['DB_USER'] ?? '', $config['DB_PASSWORD'] ?? '', [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES => false,

@@ -14,7 +14,7 @@
 | `chat.php` | ИИ-консультант внутри приложения (тот же код, что на сайте; same-origin) |
 | `api.php` | Валидация initData + сохранение заявки в MySQL |
 | `.htaccess` | UTF-8, защита config.php, кэш |
-| `config.php` | Копия `public/config.example.php` — реквизиты БД, ключ ИИ, `maxBotToken` |
+| `config.php` | Не нужен в папке: используется единый `config.php` из корня сайта (`DB_*`, `LLM_*`, `MAX_BOT_TOKEN`) |
 | `max-logo.svg` | Официальный логотип MAX (брендбук go.max.ru/brandbook) |
 | `preview.html` | Страница-обёртка для предпросмотра 390px в браузере (в архив деплоя не входит) |
 
@@ -55,7 +55,7 @@
 6. сравнить с присланым `hash` (hash_equals) + проверить свежесть
    `auth_date` (≤ 1 часа).
 
-Токен бота — `maxBotToken` в `config.php` (панель dev.max.ru).
+Токен бота — `MAX_BOT_TOKEN` в едином `config.php` (панель dev.max.ru).
 Без токена заявки сохраняются с `validated=0` — форма не блокируется.
 
 Проверка телефона из `requestContact()`: подпись
@@ -77,21 +77,22 @@ validated, phone_verified
 
 ## Деплой
 
-1. Загрузите содержимое `max-deploy.zip` (или папки `maxapp/`) в корень
-   поддомена max.devalab.ru на Timeweb (папки доменов — соседи основного
-   сайта на аккаунте). **Не загружайте сюда лендинг** (warmcode-deploy.zip)
-   — иначе в MAX будет открываться сайт вместо приложения.
-2. В `config.php` заполните: `db.password`, `apiKey`, `maxBotToken`.
-3. На платформе партнёров (business.max.ru/self → Чат-боты → выбрать
-   бота → ⋮ → Настройки) в поле URL укажите `https://max.devalab.ru`
-   и выберите вид кнопки (например «Открыть»). Кнопка появится в чате
-   с ботом.
+Файлы приложения лежат в папке `maxapp/` внутри корня сайта:
+`public_html/maxapp/`. Единый `config.php` — в корне сайта.
+
+1. Загрузите содержимое папки `maxapp/` в `public_html/maxapp/`.
+2. В `config.php` (корень сайта) заполните `DB_PASSWORD`, `LLM_API_KEY`,
+   `MAX_BOT_TOKEN`.
+3. Адрес приложения для настроек бота (business.max.ru/self → Чат-боты →
+   выбрать бота → ⋮ → Настройки → URL):
+   - `https://devalab.ru/maxapp/` — работает сразу, как есть;
+   - `https://max.devalab.ru` — если в панели Timeweb направить поддомен
+     на папку `public_html/maxapp`.
 4. Проверки:
-   - открыть `https://max.devalab.ru` в браузере — баннер-фолбэк,
-     форма работает вручную;
+   - открыть адрес приложения в браузере — баннер-фолбэк, форма вручную;
    - открыть из MAX (кнопка в чате бота или диплинк
-     `https://max.ru/se15293351_bot?startapp`) — автозаполнение имени,
-     бейдж «MAX · ios/android/web»;
+     `https://max.ru/se15293351_bot?startapp`) — автозаполнение имени;
+   - вкладка «ИИ» — консультант отвечает;
    - оставить заявку — строка в `max_requests`.
 
 ## Плавающая кнопка на лендинге
