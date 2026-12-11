@@ -6,14 +6,26 @@
 Браузер
   │
   ├── Лендинг (server components, src/app/page.tsx)
-  │     └── Секции: Hero → Marquee → Pain → Services → Works →
-  │         MaxSection → Industries → Process → Pricing → Reviews →
-  │         Faq → ContactSection → Footer
+  │     └── Секции: Hero (+ RatingsStrip) → Marquee → Pain → Services →
+  │         Works → MaxSection → Industries → SeoSection → Process →
+  │         Pricing → Reviews → Faq → ContactSection (+ согласие 152-ФЗ) →
+  │         Footer; /privacy — политика конфиденциальности
   │
-  ├── BotWidget (client)  ──POST /api/chat──►  ИИ-провайдер (z-ai-web-dev-sdk)
+  ├── BotWidget (client) ──POST /api/chat (Node) или /chat.php (PHP)──► ИИ-провайдер
+  ├── Analytics (client) ── Яндекс.Метрика + GA4 (при заданных ID в .env)
   ├── MaxWidget (client)  — демо мини-приложения MAX, работает локально
   └── ContactSection      — форма заявки → mailto:ole.g.ko.22@yandex.ru
 ```
+
+## Два режима развёртывания
+
+| Режим | Где | Чат | Сборка |
+| --- | --- | --- | --- |
+| Node (standalone) | VPS, Vercel | `POST /api/chat` (route.ts + z-ai-web-dev-sdk) | `npm run build` |
+| Статика + PHP | shared-хостинг (PHP 8.5, MySQL 8.4) | `POST /chat.php` (cURL, ключи в config.php) | `npm run build:static` → `out/` |
+
+Выбор задаётся переменной `NEXT_PUBLIC_CHAT_ENDPOINT` в `.env` при
+сборке. Детали — в [deployment.md](deployment.md).
 
 ## Стек
 
@@ -32,15 +44,21 @@
 
 ```
 prisma/schema.prisma        # схема БД (SQLite; User, Post)
-public/                     # logo.svg, robots.txt
+public/                     # logo.svg, chat.php, config.example.php
+deploy/                     # .htaccess для shared-хостинга
+scripts/build-static.mjs    # сборка статического экспорта для PHP-хостинга
 src/app/
-  layout.tsx                # шрифты Unbounded/Manrope/Geist Mono, метаданные, ThemeProvider
+  layout.tsx                # шрифты, метаданные, верификация вебмастеров, Analytics
   page.tsx                  # композиция лендинга
+  privacy/page.tsx          # политика конфиденциальности (152-ФЗ)
+  sitemap.ts, robots.ts     # SEO-файлы, генерируются при сборке
   globals.css               # токены тёплой темы, тёмная тема, кастомные анимации
-  api/chat/route.ts         # API ИИ-консультанта
+  api/chat/route.ts         # API ИИ-консультанта (Node-режим)
   api/route.ts              # GET health-check
 src/components/
-  landing/                  # секции лендинга (Header, Hero, Services, Pricing…)
+  landing/                  # секции лендинга (Header, Hero, Services, SeoSection…)
+  landing/RatingsStrip.tsx  # рейтинги Яндекс/Google/2GIS на первом экране
+  landing/Analytics.tsx     # счётчики Метрики/GA4 (подключаются при наличии ID)
   landing/BotWidget.tsx     # плавающий чат ИИ-консультанта
   landing/MaxWidget.tsx     # демо мини-приложения MAX (меню/корзина)
   landing/anim/             # GlowCard, Magnetic, Marquee, SpotlightTracker, WordReveal
@@ -49,7 +67,7 @@ src/components/
   theme-toggle.tsx          # переключатель темы
 src/hooks/                  # use-toast, use-mobile
 src/lib/
-  ai.ts                     # клиент ИИ: подключение из .env с откатом на .z-ai-config
+  ai.ts                     # клиент ИИ (Node): подключение из .env с откатом на .z-ai-config
   db.ts                     # singleton PrismaClient
   utils.ts                  # cn()
 ```
@@ -59,8 +77,23 @@ src/lib/
 ### Секции лендинга
 Каждая секция — самостоятельный компонент в `src/components/landing/`,
 секциям присвоены якоря `id` для навигации: `top`, `services`, `works`,
-`industries`, `pricing`, `reviews`, `faq`, `contacts`. Header строит меню
-из групп `NAV_GROUPS` и прокручивает к якорям; на мобильных — Sheet-меню.
+`industries`, `seo`, `pricing`, `reviews`, `faq`, `contacts`. Header
+строит меню из групп `NAV_GROUPS` и прокручивает к якорям; на мобильных —
+Sheet-меню. Секция «SEO и аналитика» (`SeoSection`) демонстрирует
+клиентам аналитические возможности — лендинг использует их сам.
+
+### Рейтинги и аналитика
+`RatingsStrip` в Hero показывает бейджи Яндекс Карты / Google / 2GIS;
+значения читаются из `NEXT_PUBLIC_*`-переменных при сборке, пустые
+скрываются (не публикуем фиктивные цифры). `Analytics` подключает
+Яндекс.Метрику и GA4 только при заданных ID; верификационные метатеги
+прописываются в `layout.tsx` через `metadata.verification`. Подробности —
+в [seo-analytics.md](seo-analytics.md).
+
+### Персональные данные (152-ФЗ)
+Форма заявки требует явного согласия (чекбокс, без него заявка не
+отправится) со ссылкой на страницу `/privacy` — политика обработки
+персональных данных ИП Колупанова О.А.
 
 ### Тема
 Цвета заданы семантическими CSS-переменными (`--brand`, `--surface`,
@@ -82,8 +115,11 @@ Prisma подключена и сгенерирована (`src/lib/db.ts`, sing
 отзывов или хранения заявок.
 
 ### Производительность и сборка
-- `next.config.ts`: `output: "standalone"` — самодостаточная сборка для
-  продакшена (сервер + минимизированные node_modules).
+- Node-режим: `next.config.ts` — `output: "standalone"` (самодостаточная
+  сборка для VPS).
+- Статический экспорт: `EXPORT_MODE=1 npm run build:static` →
+  `output: "export"`, результат в `out/`, API-роуты временно убираются
+  скриптом `scripts/build-static.mjs`.
 - `reactStrictMode: false`, `typescript.ignoreBuildErrors: true`
   (наследие шаблона; для строгого продакшена стоит включить обратно).
 - Тяжёлые анимации — CSS-based; Framer Motion используется точечно

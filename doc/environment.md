@@ -9,68 +9,74 @@ cp .env.example .env   # затем заполните значения
 `.env` не коммитится (в `.gitignore`), в репозитории лежит только
 шаблон `.env.example`.
 
-## Переменные
+Все `NEXT_PUBLIC_*`-переменные **встраиваются в статику при сборке** —
+после их изменения пересоберите сайт (`npm run build` / `npm run build:static`).
+Секреты (`ZAI_*`, `config.php`) используются только на сервере.
 
-### База данных
-
-| Переменная | По умолчанию | Описание |
-| --- | --- | --- |
-| `DATABASE_URL` | `file:./db/custom.db` | Путь к SQLite-базе Prisma. Каталог `db/` создаётся при `db:push` и не коммитится |
-
-### ИИ-провайдер (`z-ai-web-dev-sdk`)
+## Сайт и SEO
 
 | Переменная | Описание |
 | --- | --- |
-| `ZAI_BASE_URL` | Адрес API ИИ-провайдера. Пусто — SDK берёт подключение из стандартного `.z-ai-config` |
-| `ZAI_API_KEY` | Ключ доступа к API. Пусто — как выше |
-| `ZAI_CHAT_ID` | Опциональный служебный заголовок провайдера |
-| `ZAI_USER_ID` | Опциональный служебный заголовок провайдера |
-| `ZAI_TOKEN` | Опциональный служебный заголовок провайдера |
+| `NEXT_PUBLIC_SITE_URL` | Публичный адрес сайта — попадает в sitemap.xml, robots.txt, canonical и OG-метатеги |
+| `NEXT_PUBLIC_YANDEX_VERIFICATION` | Значение метатега подтверждения Яндекс.Вебмастера |
+| `NEXT_PUBLIC_GOOGLE_VERIFICATION` | Значение метатега Google Search Console |
+| `NEXT_PUBLIC_2GIS_VERIFICATION` | Метатег подтверждения 2GIS (если требуется) |
+| `NEXT_PUBLIC_YM_ID` | Номер счётчика Яндекс.Метрики (только цифры) |
+| `NEXT_PUBLIC_GA_ID` | Идентификатор потока GA4, формат `G-XXXXXXXXXX` |
 
-### Поведение ИИ-консультанта
+## Рейтинги на первом экране
+
+Бейджи Яндекс Карты / Google / 2GIS в Hero (`RatingsStrip.tsx`).
+Пустое значение — бейдж скрыт (не публикуем выдуманные цифры):
+
+| Переменная | Пример |
+| --- | --- |
+| `NEXT_PUBLIC_RATING_YANDEX` | `4.9` |
+| `NEXT_PUBLIC_REVIEWS_YANDEX` | `37` |
+| `NEXT_PUBLIC_PROFILE_YANDEX_URL` | `https://yandex.ru/maps/org/...` |
+| `NEXT_PUBLIC_RATING_GOOGLE` / `..._REVIEWS_GOOGLE` / `..._PROFILE_GOOGLE_URL` | `5.0` / `12` / `https://g.page/r/...` |
+| `NEXT_PUBLIC_RATING_2GIS` / `..._REVIEWS_2GIS` / `..._PROFILE_2GIS_URL` | `4.8` / `24` / `https://2gis.ru/...` |
+
+## Чат-консультант
+
+| Переменная | Описание |
+| --- | --- |
+| `NEXT_PUBLIC_CHAT_ENDPOINT` | Куда шлёт запрос виджет: `/api/chat` (Node) или `/chat.php` (PHP-хостинг) |
+| `ZAI_BASE_URL` | Адрес API ИИ-провайдера. Пусто — SDK берёт подключение из `.z-ai-config` |
+| `ZAI_API_KEY` | Ключ доступа к API |
+| `ZAI_CHAT_ID` / `ZAI_USER_ID` / `ZAI_TOKEN` | Опциональные служебные заголовки провайдера |
+| `AI_CONSULTANT_MODEL` | Модель ответов (пусто — модель по умолчанию) |
+| `AI_CONSULTANT_TEMPERATURE` | Творческая свобода 0–1 (по умолчанию `0.4`) |
+| `AI_CONSULTANT_HISTORY_LIMIT` | Сколько последних сообщений помнить (по умолчанию `8`) |
+
+`ZAI_*` и `AI_CONSULTANT_*` работают в Node-режиме. На PHP-хостинге
+те же значения вписываются в `public/config.php` (шаблон —
+`public/config.example.php`; системный промпт тоже правится там).
+
+## База данных
 
 | Переменная | По умолчанию | Описание |
 | --- | --- | --- |
-| `AI_CONSULTANT_MODEL` | модель провайдера | Имя модели ответов. Пусто — модель по умолчанию |
-| `AI_CONSULTANT_TEMPERATURE` | `0.4` | Творческая свобода 0–1; некорректные значения заменяются на `0.4` |
-| `AI_CONSULTANT_HISTORY_LIMIT` | `8` | Сколько последних сообщений диалога отправлять модели; значения < 1 заменяются на `8` |
+| `DATABASE_URL` | `file:./db/custom.db` | SQLite Prisma (Node-режим). Модели `User`/`Post` — точка входа под будущие фичи |
 
-## Скрипты (bun)
+Клиентский мини-CRM заказчиков на shared-хостинге будет использовать
+MySQL 8.4 (utf8mb4) — базы создаются в панели хостинга, лимитов нет.
+
+## Скрипты (npm / bun)
 
 | Команда | Что делает |
 | --- | --- |
-| `bun install` | Установка зависимостей |
-| `bun run dev` | Дев-сервер Next.js на http://localhost:3000 |
-| `bun run build` | Прод-сборка + копирование `static` и `public` в standalone |
-| `bun run start` | Запуск прод-сервера (`.next/standalone/server.js`) |
-| `bun run lint` | ESLint |
-| `bun run db:push` | Применить схему Prisma к SQLite (без миграций) |
-| `bun run db:generate` | Сгенерировать Prisma Client |
-| `bun run db:migrate` | Дев-миграция Prisma |
-| `bun run db:reset` | Пересоздать БД из миграций |
-
-Проект рассчитан на [Bun](https://bun.sh) (в репозитории `bun.lock`,
-в скриптах `start` используется `bun`), но для установки/сборки
-подойдёт и npm/pnpm: скрипты `dev`, `build`, `lint`, `db:*` не
-привязаны к Bun. Скрипт `start` при использовании npm замените на
-`node .next/standalone/server.js`.
-
-## Работа с базой данных
-
-Схема — `prisma/schema.prisma`, провайдер `sqlite`. Модели: `User`,
-`Post` (типовые; страницы их пока не используют). Клиент получается
-через `src/lib/db.ts`:
-
-```ts
-import { db } from "@/lib/db";
-
-const users = await db.user.findMany();
-```
-
-После изменения схемы выполните `bun run db:push` (dev-прототип) или
-создайте миграцию `bun run db:migrate` для продакшена.
+| `npm install` / `bun install` | Установка зависимостей |
+| `npm run dev` / `bun run dev` | Дев-сервер на http://localhost:3000 |
+| `npm run build` | Прод-сборка Node-режима (standalone) |
+| `npm run build:static` | Статический экспорт для PHP-хостинга → `out/` (+ `deploy/` копируется) |
+| `npm run start` | Запуск standalone-сервера (`bun`; с npm — `node .next/standalone/server.js`) |
+| `npm run lint` | ESLint |
+| `npx tsc --noEmit` | Проверка типов |
+| `npm run db:push` | Применить схему Prisma к SQLite |
+| `npm run db:generate` / `db:migrate` / `db:reset` | Генерация клиента, миграции, сброс |
 
 ## Логи
 
-В дев-режиме вывод сервера пишется в `dev.log`, прод-сервера — в
-`server.log` (обе маски в `.gitignore`). Не коммитьте их.
+Дев-сервер пишет `dev.log`, прод-сервер — `server.log`; статическая
+сборка — `build.log`. Все три в `.gitignore`.

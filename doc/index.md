@@ -7,20 +7,26 @@
 
 | Документ | О чём |
 | --- | --- |
-| [architecture.md](architecture.md) | Архитектура проекта, стек, структура каталогов, поток данных |
-| [ai-consultant.md](ai-consultant.md) | Как устроен ИИ-консультант: API `/api/chat`, системный промпт, история диалога |
-| [environment.md](environment.md) | Переменные окружения, скрипты, работа с базой данных Prisma |
-| [deployment.md](deployment.md) | Сборка и развёртывание: standalone-сборка Next.js, VPS, Vercel, Docker |
+| [architecture.md](architecture.md) | Архитектура, стек, два режима развёртывания, структура каталогов |
+| [ai-consultant.md](ai-consultant.md) | ИИ-консультант: API `/api/chat` и `chat.php`, промпт, история диалога |
+| [environment.md](environment.md) | Переменные окружения, скрипты, база данных |
+| [seo-analytics.md](seo-analytics.md) | Метрика, GA4, 2GIS, верификация, рейтинги, отзывы |
+| [deployment.md](deployment.md) | Развёртывание: PHP-хостинг (основной), VPS, Vercel, Docker |
 
 ## Краткая справка
 
 - **Назначение** — сайт студии: услуги, работы, тарифы, заявки + плавающий
-  ИИ-чат, который отвечает на вопросы о ценах и сроках.
+  ИИ-чат (Node `/api/chat` или PHP `/chat.php`), рейтинги на первом
+  экране, секция SEO.
 - **Стек** — Next.js 16 (App Router), TypeScript 5, Tailwind CSS 4,
   shadcn/ui, Framer Motion, Prisma + SQLite.
-- **Пакетный менеджер** — [Bun](https://bun.sh).
-- **Локальный запуск** — `bun install`, `cp .env.example .env`, `bun run db:push`,
-  `bun run dev` → http://localhost:3000.
+- **Хостинг** — shared-хостинг с PHP 8.5 и MySQL 8.4 (статика + chat.php)
+  либо VPS/Vercel с Node.js.
+- **Пакетный менеджер** — npm (Bun опционален).
+- **Локальный запуск** — `npm install`, `cp .env.example .env`,
+  `npx prisma generate`, `npx prisma db push`, `npm run dev` →
+  http://localhost:3000.
+- **Сборка для хостинга** — `npm run build:static` → загружать `out/`.
 
 ## Где что искать
 
@@ -28,20 +34,30 @@
 src/
 ├── app/
 │   ├── page.tsx            # лендинг: сборка всех секций
-│   ├── layout.tsx          # шрифты, метаданные, тема
+│   ├── privacy/page.tsx    # политика конфиденциальности (152-ФЗ)
+│   ├── sitemap.ts, robots.ts # SEO-файлы (генерация при сборке)
+│   ├── layout.tsx          # шрифты, метаданные, верификация, Analytics
 │   ├── globals.css         # тёплая тема (кремовая/тёмная), токены Tailwind
 │   └── api/
-│       ├── chat/route.ts   # ИИ-консультант (POST)
+│       ├── chat/route.ts   # ИИ-консультант (Node-режим)
 │       └── route.ts        # служебный health-check (GET)
 ├── components/
-│   ├── landing/            # секции лендинга и виджеты (Bot, Max)
+│   ├── landing/            # секции лендинга, RatingsStrip, Analytics
+│   │   ├── BotWidget.tsx   # плавающий чат (Node /api/chat или PHP /chat.php)
 │   │   └── anim/           # анимации: Marquee, Magnetic, GlowCard, WordReveal…
 │   └── ui/                 # компоненты shadcn/ui
 ├── hooks/                  # use-toast, use-mobile
 └── lib/
-    ├── ai.ts               # клиент ИИ (подключение из .env)
+    ├── ai.ts               # клиент ИИ (Node): подключение из .env
     ├── db.ts               # singleton PrismaClient
     └── utils.ts            # cn() и хелперы
+public/
+├── chat.php                # ИИ-чат для PHP-хостинга
+└── config.example.php      # шаблон конфига (config.php не коммитится)
+deploy/
+└── .htaccess               # Apache: UTF-8, кэш, защита config.php
+scripts/
+└── build-static.mjs        # сборка статики для PHP-хостинга (out/)
 ```
 
 ## Контакты студии

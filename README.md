@@ -4,61 +4,79 @@
 мини-приложения MAX и ИИ-чат-боты для клиник, трансфера, гостеприимства
 и клининга. *Код, который греет бизнес.*
 
-Встроенный **ИИ-консультант** — плавающий чат на странице — отвечает
-на вопросы о тарифах, сроках и порядке работы. На странице также
-демо мини-приложения MAX (виджет меню/корзины) и форма заявки.
+На лендинге: плавающий **ИИ-консультант**, демо **мини-приложения MAX**,
+рассказ про **мини-CRM и единую базу клиентов** (тариф «Бизнес»),
+**рейтинги Яндекс / Google / 2GIS** на первом экране и секция
+**«SEO и аналитика»** — сайт продвигает сам себя (Метрика, GA4,
+2GIS, верификация вебмастеров, отзывы).
+
+## Два режима размещения
+
+| Режим | Хостинг | Чат-бот | Сборка |
+| --- | --- | --- | --- |
+| **Статика + PHP** (основной) | shared-хостинг: PHP 8.5, MySQL 8.4, до 15 сайтов и безлимитные базы на аккаунте | `chat.php` (ключи в `config.php`) | `npm run build:static` → папка `out/` |
+| **Node** | VPS или Vercel | `POST /api/chat` (Next.js) | `npm run build` |
+
+Один и тот же код: режим задаётся `NEXT_PUBLIC_CHAT_ENDPOINT` в `.env`
+при сборке. Подробности — [doc/deployment.md](doc/deployment.md).
 
 ## Стек
 
 | Слой | Технология |
 | --- | --- |
-| Фреймворк | **Next.js 16** (App Router, standalone-сборка) + **TypeScript 5** |
+| Фреймворк | **Next.js 16** (App Router) + **TypeScript 5** |
 | UI | **React 19**, shadcn/ui (New York), Radix UI, Lucide-иконки |
 | Стили | **Tailwind CSS 4** — тёплая кремовая тема, светлая/тёмная |
 | Анимации | **Framer Motion** + CSS-анимации (Marquee, Magnetic, GlowCard…) |
-| БД | **Prisma 6** + SQLite |
-| ИИ | `z-ai-web-dev-sdk` (серверная часть) |
-| Рантайм | [Bun](https://bun.sh) |
+| Хостинг | статика + **PHP 8.5** (`chat.php`) или Node.js |
+| БД | **Prisma 6** + SQLite (Node-режим); базы клиентов заказчиков — MySQL 8.4 на хостинге |
+| ИИ | `z-ai-web-dev-sdk` (Node) / cURL в `chat.php` (PHP) |
 
 ## Быстрый старт
 
 ```bash
-bun install
+npm install                 # или bun install
 cp .env.example .env        # заполните значения (см. doc/environment.md)
-bun run db:push             # создать/обновить SQLite-базу
-bun run dev                 # http://localhost:3000
+npx prisma generate && npx prisma db push
+npm run dev                 # http://localhost:3000
 ```
 
 Продакшен:
 
 ```bash
-bun run build
-bun run start               # standalone-сервер на :3000
+# PHP-хостинг (основной): статический экспорт
+npm run build:static        # → папка out/, загрузить на хостинг + config.php
+
+# Node (VPS/Vercel)
+npm run build && npm run start
 ```
 
 ## Переменные окружения (.env)
 
 | Переменная | Назначение |
 | --- | --- |
-| `DATABASE_URL` | Путь к SQLite-базе (`file:./db/custom.db`) |
-| `ZAI_BASE_URL` | Адрес API ИИ-провайдера. Пусто — берётся из стандартного `.z-ai-config` |
-| `ZAI_API_KEY` | Ключ доступа к API. Пусто — берётся из стандартного `.z-ai-config` |
-| `ZAI_CHAT_ID` / `ZAI_USER_ID` / `ZAI_TOKEN` | Опциональные служебные заголовки провайдера |
-| `AI_CONSULTANT_MODEL` | Модель ответов консультанта (пусто — модель по умолчанию) |
-| `AI_CONSULTANT_TEMPERATURE` | Творческая свобода ответа, 0–1 (по умолчанию `0.4`) |
-| `AI_CONSULTANT_HISTORY_LIMIT` | Сколько последних сообщений диалога помнить (по умолчанию `8`) |
+| `NEXT_PUBLIC_SITE_URL` | Домен сайта — sitemap, robots, canonical, OG |
+| `NEXT_PUBLIC_YANDEX_VERIFICATION` / `NEXT_PUBLIC_GOOGLE_VERIFICATION` / `NEXT_PUBLIC_2GIS_VERIFICATION` | Метатеги верификации вебмастеров |
+| `NEXT_PUBLIC_YM_ID` / `NEXT_PUBLIC_GA_ID` | Счётчики Яндекс.Метрики и GA4 (пусто — не подключаются) |
+| `NEXT_PUBLIC_RATING_YANDEX` / `..._GOOGLE` / `..._2GIS` + `REVIEWS_*` + `PROFILE_*_URL` | Рейтинги на первом экране (пусто — бейдж скрыт) |
+| `NEXT_PUBLIC_CHAT_ENDPOINT` | `/api/chat` (Node) или `/chat.php` (PHP-хостинг) |
+| `DATABASE_URL` | SQLite Prisma (Node-режим) |
+| `ZAI_BASE_URL`, `ZAI_API_KEY` | Подключение к ИИ-провайдеру (Node; в PHP — `config.php`) |
+| `AI_CONSULTANT_MODEL` / `_TEMPERATURE` / `_HISTORY_LIMIT` | Поведение ИИ-консультанта |
 
-Файл `.env` не коммитится (см. `.gitignore`); шаблон — `.env.example`.
-Полное описание — [doc/environment.md](doc/environment.md).
+Полное описание — [doc/environment.md](doc/environment.md), SEO-настройка —
+[doc/seo-analytics.md](doc/seo-analytics.md).
 
 ## Структура
 
-- `src/app/page.tsx` — лендинг: Header, Hero, Services, Works, MaxSection,
-  Industries, Process, Pricing, Reviews, Faq, ContactSection, Footer
-- `src/app/api/chat/route.ts` — API ИИ-консультанта (системный промпт, история диалога)
-- `src/lib/ai.ts` — клиент ИИ: подключение из `.env` с откатом на дефолтный конфиг SDK
-- `src/components/landing/BotWidget.tsx` — плавающий чат-виджет консультанта
-- `src/components/landing/MaxWidget.tsx` — демо мини-приложения MAX
+- `src/app/page.tsx` — лендинг: Header, Hero (+ рейтинги), Services,
+  Works, MaxSection, Industries, **SeoSection**, Process, Pricing,
+  Reviews, Faq, ContactSection (+ согласие 152-ФЗ), Footer
+- `src/app/privacy/page.tsx` — политика конфиденциальности
+- `src/app/api/chat/route.ts` — API ИИ-консультанта (Node-режим)
+- `public/chat.php` + `config.example.php` — ИИ-чат для PHP-хостинга
+- `deploy/.htaccess` — UTF-8, кэш, защита config.php (Apache)
+- `scripts/build-static.mjs` — сборка статики (`npm run build:static`)
 - `src/components/landing/*` — секции лендинга, `anim/*` — анимации
 - `prisma/schema.prisma` — схема БД
 
@@ -67,19 +85,29 @@ bun run start               # standalone-сервер на :3000
 Подробные руководства — в папке [`doc/`](doc/index.md):
 
 - [Архитектура и структура проекта](doc/architecture.md)
-- [ИИ-консультант: API `/api/chat`, промпт, настройка](doc/ai-consultant.md)
+- [ИИ-консультант: API, промпт, настройка](doc/ai-consultant.md)
 - [Переменные окружения и скрипты](doc/environment.md)
-- [Сборка и развёртывание: VPS, Vercel, Docker](doc/deployment.md)
+- [SEO и аналитика: Метрика, GA4, 2GIS, верификация, рейтинги](doc/seo-analytics.md)
+- [Развёртывание: PHP-хостинг, VPS, Vercel, Docker](doc/deployment.md)
 
 ## Скрипты
 
 ```bash
-bun run dev       # дев-сервер на :3000
-bun run build     # прод-сборка (standalone)
-bun run start     # прод-сервер
-bun run lint      # ESLint
-bun run db:push   # применить схему Prisma к SQLite
+npm run dev          # дев-сервер на :3000
+npm run build        # прод-сборка Node (standalone)
+npm run build:static # статический экспорт для PHP-хостинга (out/)
+npm run lint         # ESLint
+npm run db:push      # применить схему Prisma к SQLite
 ```
+
+## Почему shared-хостинг, а не VPS на каждого клиента
+
+Один аккаунт хостинга вмещает **до 15 клиентских сайтов**, на нём
+создаются **неограниченные MySQL-базы** (расписания, заявки,
+пользователи мини-CRM), есть **бесплатная почта для доменов** и
+**бесплатные домены третьего уровня**. Это выгоднее, чем арендовать
+VPS ~500 ₽/мес под каждого заказчика, и проще в сопровождении —
+лендинг студии размещается там же и доказывает работоспособность.
 
 ## Контакты студии
 
