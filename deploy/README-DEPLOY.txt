@@ -21,6 +21,7 @@ db.php                — общая база: подключение, мигр�
 llm.php               — общий запрос к ИИ (модель, ключ, промпт)
 request.php           — заявка с формы сайта  → таблица site_requests
 bot.php               — чат-бот MAX (вебхук)  → bot_requests, bot_messages
+health.php            — проверка настройки: config.php, база, таблицы (открыть в браузере)
 .htaccess             — Apache: UTF-8, кэш, чистые URL, защита config.php
 
 maxapp/               — мини-приложение MAX
