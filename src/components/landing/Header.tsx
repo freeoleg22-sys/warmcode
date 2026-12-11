@@ -32,7 +32,9 @@ const NAV_GROUPS: NavGroup[] = [
       { href: "#service-landing", label: "Лендинги и промо-сайты", price: "от 70 000 ₽" },
       { href: "#service-corp", label: "Корпоративные сайты и каталоги", price: "от 120 000 ₽" },
       { href: "#service-max", label: "Мини-приложения MAX", price: "от 45 000 ₽" },
+      { href: "#service-crm", label: "Мини-CRM и личный кабинет", price: "в тарифе «Бизнес»" },
       { href: "#service-bots", label: "ИИ чат-боты", price: "от 35 000 ₽" },
+      { href: "#service-seo", label: "SEO и аналитика", price: "от 25 000 ₽" },
       { href: "#service-integrations", label: "Интеграции и автоматизация", price: "от 25 000 ₽" },
       { href: "#service-care", label: "Поддержка и развитие", price: "от 15 000 ₽/мес" },
     ],
@@ -43,6 +45,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "#works", label: "Наши проекты" },
       { href: "#industries", label: "Кому помогаем" },
+      { href: "#seo", label: "SEO и рейтинги" },
     ],
   },
   {

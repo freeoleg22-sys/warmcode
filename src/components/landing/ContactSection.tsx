@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { Clock, Flame, Mail, MapPin, Phone, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,10 +20,12 @@ import { toast } from "@/hooks/use-toast";
 import { SectionHeading } from "./SectionHeading";
 
 const SERVICE_OPTIONS = [
-  "Лендинг «Старт»",
-  "Сайт + MAX + бот «Бизнес»",
+  "Лендинг «Старт» + MAX",
+  "Сайт + MAX + мини-CRM «Бизнес»",
   "Мини-приложение MAX",
+  "Мини-CRM и личный кабинет",
   "ИИ чат-бот",
+  "SEO и аналитика",
   "Доработка существующего сайта",
   "Поддержка «Забота»",
   "Другое",
@@ -57,6 +61,7 @@ export function ContactSection() {
   const [contact, setContact] = useState("");
   const [service, setService] = useState(SERVICE_OPTIONS[0]);
   const [message, setMessage] = useState("");
+  const [consent, setConsent] = useState(false);
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -65,6 +70,15 @@ export function ContactSection() {
       toast({
         title: "Заполните обязательные поля",
         description: "Укажите имя и контакт для связи.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!consent) {
+      toast({
+        title: "Нужно согласие на обработку данных",
+        description: "Отметьте согласие с политикой конфиденциальности — без него мы не сможем ответить на заявку.",
         variant: "destructive",
       });
       return;
@@ -237,6 +251,28 @@ export function ContactSection() {
               />
             </div>
 
+            <div className="flex items-start gap-3">
+              <Checkbox
+                id="consent"
+                checked={consent}
+                onCheckedChange={(v) => setConsent(v === true)}
+                className="mt-0.5 border-border data-[state=checked]:border-brand data-[state=checked]:bg-brand data-[state=checked]:text-[#1a130c]"
+              />
+              <Label
+                htmlFor="consent"
+                className="text-xs font-normal leading-relaxed text-muted-foreground"
+              >
+                Соглашаюсь с{" "}
+                <Link
+                  href="/privacy"
+                  className="font-medium text-brand underline-offset-2 hover:underline"
+                >
+                  политикой конфиденциальности
+                </Link>{" "}
+                и даю согласие на обработку персональных данных <span className="text-brand">*</span>
+              </Label>
+            </div>
+
             <Button
               type="submit"
               size="lg"
@@ -248,8 +284,7 @@ export function ContactSection() {
 
             <p className="text-center text-xs leading-relaxed text-faint">
               Заявка откроется в вашей почтовой программе на адрес
-              ole.g.ko.22@yandex.ru. Нажимая кнопку, вы соглашаетесь на обработку
-              персональных данных.
+              ole.g.ko.22@yandex.ru.
             </p>
           </motion.form>
         </div>

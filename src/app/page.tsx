@@ -7,6 +7,7 @@ import { Services } from "@/components/landing/Services";
 import { Works } from "@/components/landing/Works";
 import { MaxSection } from "@/components/landing/MaxSection";
 import { Industries } from "@/components/landing/Industries";
+import { SeoSection } from "@/components/landing/SeoSection";
 import { Process } from "@/components/landing/Process";
 import { Pricing } from "@/components/landing/Pricing";
 import { Reviews } from "@/components/landing/Reviews";
@@ -28,6 +29,7 @@ export default function Home() {
         <Works />
         <MaxSection />
         <Industries />
+        <SeoSection />
         <Process />
         <Pricing />
         <Reviews />
