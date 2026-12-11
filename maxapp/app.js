@@ -212,7 +212,7 @@
   var shareApp = document.getElementById("share-app");
   shareApp.addEventListener("click", function () {
     var text = "Мини-приложение веб-студии «Тёплый Код» в MAX: услуги, заявка за минуту, смета за 48 часов.";
-    var link = "https://max.devalab.ru";
+    var link = "https://max.ru/se15293351_bot?startapp";
     if (inMax && wa.shareMaxContent) {
       wa.shareMaxContent({ text: text, link: link }).then(function (res) {
         if (res.status === "shared") haptic("success");

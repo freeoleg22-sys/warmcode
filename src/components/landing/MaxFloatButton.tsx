@@ -4,12 +4,15 @@ import { useEffect, useState } from "react";
 
 /**
  * Плавающая кнопка мини-приложения MAX.
- * Появляется после прокрутки (как ИИ-чат) и ведёт на
- * NEXT_PUBLIC_MAX_APP_URL (по умолчанию https://max.devalab.ru).
+ * Появляется после прокрутки (как ИИ-чат) и ведёт на чат-бота студии:
+ * диплинк https://max.ru/<bot>?startapp открывает мини-приложение
+ * прямо в MAX (без запуска самого бота). Адрес настраивается
+ * переменной NEXT_PUBLIC_MAX_BOT_URL.
  * Расположена над кнопкой ИИ-консультанта в правом нижнем углу.
  */
 
-const MAX_URL = process.env.NEXT_PUBLIC_MAX_APP_URL?.trim() || "https://max.devalab.ru";
+const MAX_BOT_URL =
+  process.env.NEXT_PUBLIC_MAX_BOT_URL?.trim() || "https://max.ru/se15293351_bot?startapp";
 
 function MaxLogo() {
   return (
@@ -51,11 +54,11 @@ export function MaxFloatButton() {
 
   return (
     <a
-      href={MAX_URL}
+      href={MAX_BOT_URL}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Открыть мини-приложение MAX"
-      title="Наше мини-приложение в MAX"
+      aria-label="Открыть мини-приложение студии в MAX"
+      title="Открыть мини-приложение в MAX"
       className={`floating-widget fixed bottom-[5.25rem] right-5 z-40 flex size-12 items-center justify-center rounded-2xl shadow-xl shadow-indigo-500/25 transition-all duration-300 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 ${
         visible
           ? "translate-y-0 opacity-100"
