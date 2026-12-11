@@ -37,6 +37,7 @@ src/
 public/
 ├── config.example.php       # шаблон единого конфига (config.php не коммитится)
 ├── db.php                   # база: подключение, миграции, вставка
+├── health.php               # проверка настройки: конфиг, база, таблицы
 ├── llm.php                  # общий запрос к модели
 ├── request.php              # заявка с сайта  → site_requests
 ├── bot.php                  # вебхук бота MAX → bot_requests, bot_messages

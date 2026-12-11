@@ -19,6 +19,7 @@ $out = array(
     'db' => false,
     'tables' => array(),
     'error' => null,
+    'error_class' => null,
 );
 
 try {
@@ -38,6 +39,7 @@ try {
     $out['tables'] = db()->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
 } catch (Throwable $e) {
     $out['error'] = $e->getMessage();
+    $out['error_class'] = get_class($e);
 }
 
 echo json_encode($out, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);

@@ -53,7 +53,6 @@
     haptic("success");
     setTimeout(function () {
       splash.classList.add("is-gone");
-      placeIndicator();
     }, 460);
   }
 
@@ -114,14 +113,6 @@
     });
   }
 
-  /* ---------- Цвета вкладок (страницы-закладки) ---------- */
-  var ACCENTS = {
-    "tab-home": "#F97316",
-    "tab-services": "#8B5CF6",
-    "tab-ai": "#0EA5E9",
-    "tab-request": "#EC4899"
-  };
-
   /* ---------- Услуги ---------- */
   var SERVICES = [
     { icon: "i-layout", title: "Лендинги и промо-сайты", desc: "Одностраничник под рекламу: цепляет с первого экрана и собирает заявки.", price: "от 70 000 ₽" },
@@ -146,19 +137,35 @@
       '<span class="svc-price">' + s.price + "</span></span></div>";
   }).join("");
 
-  /* ---------- Вкладки ---------- */
+  /* ---------- Вкладки (язычки-закладки под страницей-листом) ---------- */
   var tabbar = $(".tabbar");
-  var indicator = $(".tab-indicator");
+  var page = $(".page");
+  var content = $(".content");
   var current = "tab-home";
 
-  function placeIndicator() {
-    var active = $(".tabbtn.is-active", tabbar);
-    if (!active) return;
-    var bar = tabbar.getBoundingClientRect();
-    var rect = active.getBoundingClientRect();
-    indicator.style.width = rect.width + "px";
-    indicator.style.transform = "translateX(" + (rect.left - bar.left) + "px)";
+  /* Лист окрашивается в цвет активной закладки — страница и язычок единое целое */
+  var PAGE_ACCENTS = {
+    "tab-home": "#F97316",
+    "tab-services": "#8B5CF6",
+    "tab-ai": "#0EA5E9",
+    "tab-request": "#EC4899"
+  };
+  function applyPageAccent(id) {
+    if (page && PAGE_ACCENTS[id]) { page.style.setProperty("--page-accent", PAGE_ACCENTS[id]); }
   }
+  applyPageAccent(current);
+
+  /* В шапке: на вкладке ИИ — название раздела и индикатор онлайн */
+  var brandDefault = $("#brand-default");
+  var brandAi = $("#brand-ai");
+  function applyHeaderBrand(id) {
+    if (!brandDefault || !brandAi) return;
+    var ai = id === "tab-ai";
+    brandDefault.classList.toggle("is-hidden", ai);
+    brandAi.classList.toggle("is-hidden", !ai);
+    brandAi.setAttribute("aria-hidden", ai ? "false" : "true");
+  }
+  applyHeaderBrand(current);
 
   function switchTab(id) {
     current = id;
@@ -171,13 +178,13 @@
       next.classList.add("is-active");
     }
     $$(".tabbtn", tabbar).forEach(function (b) {
-      b.classList.toggle("is-active", b.getAttribute("data-tab") === id);
+      var isActive = b.getAttribute("data-tab") === id;
+      b.classList.toggle("is-active", isActive);
+      if (isActive) { b.setAttribute("aria-current", "page"); } else { b.removeAttribute("aria-current"); }
     });
-    if (ACCENTS[id]) {
-      tabbar.style.setProperty("--active-accent", ACCENTS[id]);
-    }
-    placeIndicator();
-    window.scrollTo(0, 0);
+    applyPageAccent(id);
+    applyHeaderBrand(id);
+    if (content) { content.scrollTop = 0; }
 
     if (inMax && wa.BackButton) {
       try {
@@ -211,9 +218,6 @@
   if (inMax && wa.BackButton) {
     try { wa.BackButton.onClick(function () { switchTab("tab-home"); }); } catch (e) {}
   }
-  window.addEventListener("resize", placeIndicator);
-  window.addEventListener("load", placeIndicator);
-  placeIndicator();
 
   /* ---------- Счётчики статистики ---------- */
   var counters = $$("[data-count]");
@@ -247,9 +251,19 @@
   /* ---------- Пользователь MAX ---------- */
   if (inMax) {
     var user = wa.initDataUnsafe.user;
+
+    var photoEl = $("#user-photo");
+    var photoFallback = $("#user-photo-fallback");
+    if (user.photo_url) {
+      photoEl.src = user.photo_url;
+    } else {
+      /* Нет фото — кружок с первой буквой имени */
+      photoEl.classList.add("is-hidden");
+      photoFallback.textContent = (user.first_name || user.username || "?").charAt(0).toUpperCase();
+      photoFallback.classList.remove("is-hidden");
+    }
     $("#user-card").classList.remove("is-hidden");
     $("#user-name").textContent = user.first_name || user.username || "друг";
-    if (user.photo_url) $("#user-photo").src = user.photo_url;
 
     var nameInput = $("#f-name");
     if (!nameInput.value && (user.first_name || user.last_name)) {

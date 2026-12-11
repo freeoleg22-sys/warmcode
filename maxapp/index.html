@@ -84,18 +84,30 @@
 
   <div class="app">
 
+    <!-- Страница-лист: шапка и контент на одном «листе», язычки-закладки выглядывают из-под его нижнего края -->
+    <div class="page" id="page">
+
     <!-- Шапка -->
     <header class="header">
       <div class="brand">
         <img src="logo.png" alt="" class="brand-logo">
-        <div class="brand-text">
+        <div class="brand-text" id="brand-default">
           <p class="brand-name">Тёплый Код</p>
           <p class="brand-sub">Веб-студия · Барнаул</p>
         </div>
+        <div class="brand-text is-hidden" id="brand-ai" aria-hidden="true">
+          <p class="brand-name">ИИ-консультант</p>
+          <p class="brand-sub brand-ai-sub"><i class="ai-online-dot"></i>онлайн · отвечает мгновенно</p>
+        </div>
       </div>
-      <a class="header-cta" href="tel:+79967082857" data-open-link>
-        <svg class="icon"><use href="#i-phone"/></svg><span>Позвонить</span>
-      </a>
+      <div id="user-card" class="user-card is-hidden">
+        <span id="user-photo-fallback" class="user-photo user-photo-letter is-hidden" aria-hidden="true"></span>
+        <img id="user-photo" src="logo.png" alt="" class="user-photo">
+        <div class="user-hello">
+          <span class="user-hello-sub">Здравствуйте,</span>
+          <span id="user-name" class="user-hello-name">друг</span>
+        </div>
+      </div>
     </header>
 
     <main class="content">
@@ -156,52 +168,9 @@ const студия = {
           </div>
         </div>
 
-        <!-- Приветствие из MAX -->
-        <div id="user-card" class="user-card is-hidden">
-          <img id="user-photo" src="logo.png" alt="" class="user-photo">
-          <div>
-            <p class="user-hello">Здравствуйте, <span id="user-name">друг</span></p>
-            <p class="user-sub">Имя и телефон подставим из профиля MAX.</p>
-          </div>
-        </div>
-
         <div id="browser-note" class="notice is-hidden">
           <svg class="icon"><use href="#i-msg"/></svg>
           <span>Лучше открыть приложение из MAX — тогда имя и номер подставятся автоматически.</span>
-        </div>
-
-        <!-- ИИ-консультант -->
-        <div class="ai-promo" data-goto="tab-ai" role="button" tabindex="0">
-          <span class="ai-promo-icon"><svg class="icon"><use href="#i-sparkles"/></svg></span>
-          <span class="ai-promo-text">
-            <b>ИИ-консультант</b>
-            <small>Ответит о ценах и сроках за пару секунд</small>
-          </span>
-          <svg class="icon ai-promo-arrow"><use href="#i-chevron"/></svg>
-        </div>
-
-        <!-- Услуги -->
-        <div class="section-head">
-          <h2 class="section-title">Услуги</h2>
-          <button class="link" data-goto="tab-services">Все цены<svg class="icon"><use href="#i-chevron"/></svg></button>
-        </div>
-        <div class="grid">
-          <button class="tile" data-goto="tab-services">
-            <span class="tile-icon"><svg class="icon"><use href="#i-layout"/></svg></span>
-            <b>Лендинги</b><span class="tile-price">от 70 000 ₽</span>
-          </button>
-          <button class="tile" data-goto="tab-services">
-            <span class="tile-icon"><svg class="icon"><use href="#i-phone-device"/></svg></span>
-            <b>Мини-приложения MAX</b><span class="tile-price">от 45 000 ₽</span>
-          </button>
-          <button class="tile" data-goto="tab-services">
-            <span class="tile-icon"><svg class="icon"><use href="#i-db"/></svg></span>
-            <b>Мини-CRM</b><span class="tile-price">в тарифе «Бизнес»</span>
-          </button>
-          <button class="tile" data-goto="tab-services">
-            <span class="tile-icon"><svg class="icon"><use href="#i-bot"/></svg></span>
-            <b>ИИ-боты</b><span class="tile-price">от 35 000 ₽</span>
-          </button>
         </div>
 
         <!-- Статистика -->
@@ -285,13 +254,8 @@ const студия = {
 
       <!-- ===== ИИ-консультант ===== -->
       <section id="tab-ai" class="tab" data-accent="sky">
-        <h1 class="page-title">ИИ-<em>консультант</em></h1>
-        <p class="lead">Спросите о ценах, сроках или что подойдёт вашему бизнесу. Отвечает круглосуточно.</p>
-
         <div class="chat">
-          <div class="chat-status"><i></i>онлайн · отвечает мгновенно</div>
           <div id="chat-log" class="chat-log" aria-live="polite"></div>
-          <div id="chat-quick" class="chat-quick"></div>
           <form id="chat-form" class="chat-form">
             <input id="chat-input" type="text" placeholder="Ваш вопрос" autocomplete="off"
                    aria-label="Сообщение ИИ-консультанту">
@@ -299,6 +263,8 @@ const студия = {
               <svg class="icon"><use href="#i-send"/></svg>
             </button>
           </form>
+          <!-- Часто задаваемые вопросы: одна строка, скролл влево/вправо -->
+          <div id="chat-quick" class="chat-quick no-scrollbar" aria-label="Часто задаваемые вопросы"></div>
         </div>
       </section>
 
@@ -361,14 +327,15 @@ const студия = {
       </section>
     </main>
 
-    <!-- Нижняя навигация -->
+    </div>
+
+    <!-- Нижняя навигация: цветные язычки-закладки, выглядывают из-под нижнего края страницы -->
     <nav class="tabbar" aria-label="Разделы приложения">
-      <span class="tab-indicator" aria-hidden="true"></span>
-      <button class="tabbtn is-active" data-tab="tab-home"><svg class="icon"><use href="#i-home"/></svg><span>Главная</span></button>
-      <button class="tabbtn" data-tab="tab-services"><svg class="icon"><use href="#i-grid"/></svg><span>Услуги</span></button>
-      <button class="tabbtn" data-tab="tab-ai"><svg class="icon"><use href="#i-sparkles"/></svg><span>ИИ</span></button>
-      <button class="tabbtn" data-tab="tab-request"><svg class="icon"><use href="#i-pen"/></svg><span>Заявка</span></button>
-      <a class="tabbtn" href="tel:+79967082857" data-open-link><svg class="icon"><use href="#i-phone"/></svg><span>Позвонить</span></a>
+      <button class="tabbtn is-active" data-tab="tab-home" data-color="orange" aria-current="page"><svg class="icon"><use href="#i-home"/></svg><span>Главная</span></button>
+      <button class="tabbtn" data-tab="tab-services" data-color="violet"><svg class="icon"><use href="#i-grid"/></svg><span>Услуги</span></button>
+      <button class="tabbtn" data-tab="tab-ai" data-color="sky"><svg class="icon"><use href="#i-sparkles"/></svg><span>ИИ</span></button>
+      <button class="tabbtn" data-tab="tab-request" data-color="pink"><svg class="icon"><use href="#i-pen"/></svg><span>Заявка</span></button>
+      <a class="tabbtn" href="tel:+79967082857" data-open-link data-color="mint"><svg class="icon"><use href="#i-phone"/></svg><span>Позвонить</span></a>
     </nav>
   </div>
 

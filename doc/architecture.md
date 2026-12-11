@@ -57,7 +57,8 @@
 
 ```
 prisma/schema.prisma        # схема БД (SQLite; User, Post)
-public/                     # logo.svg, chat.php, config.example.php
+public/                     # db.php, llm.php, request.php, bot.php, health.php,
+                            # config.example.php, logo.png, logo.svg, max-logo.svg
 deploy/                     # .htaccess для shared-хостинга
 scripts/build-static.mjs    # сборка статического экспорта для PHP-хостинга
 src/app/
@@ -72,7 +73,6 @@ src/components/
   landing/                  # секции лендинга (Header, Hero, Services, SeoSection…)
   landing/RatingsStrip.tsx  # рейтинги Яндекс/Google/2GIS на первом экране
   landing/Analytics.tsx     # счётчики Метрики/GA4 (подключаются при наличии ID)
-  landing/BotWidget.tsx     # плавающий чат ИИ-консультанта
   landing/MaxWidget.tsx     # демо мини-приложения MAX (меню/корзина)
   landing/anim/             # GlowCard, Magnetic, Marquee, SpotlightTracker, WordReveal
   ui/                       # shadcn/ui-компоненты
@@ -142,10 +142,11 @@ Prisma подключена и сгенерирована (`src/lib/db.ts`, sing
 
 Подробно — в [ai-consultant.md](ai-consultant.md). Кратко:
 
-1. `BotWidget` собирает историю диалога на клиенте.
-2. `POST /api/chat` с `{ message, history }`.
-3. Роут валидирует тело, режет историю до `AI_CONSULTANT_HISTORY_LIMIT`,
-   создаёт клиент SDK (`src/lib/ai.ts`) и вызывает `chat.completions.create`
-   с системным промптом.
-4. Ответ `{ reply }` возвращается клиенту; при ошибке — показывается
-   fallback-сообщение с телефоном студии.
+- **мини-приложение MAX**: `app.js` шлёт `POST maxapp/chat.php` с
+  `{message, history}`, тот вызывает общий `llm.php` (ключи в config.php)
+  и возвращает `{reply}`; ответ печатается на клиенте;
+- **чат-бот MAX**: `bot.php` сохраняет сообщение в `bot_messages`,
+  вызывает `llm.php` и отправляет ответ через API MAX;
+- **Node-режим**: API-роут `/api/chat` (`src/lib/ai.ts`, ключи в `.env`)
+  остаётся точкой входа для программных интеграций — интерфейс сайта его
+  не использует: чат-виджет на лендинге отсутствует.

@@ -2,6 +2,15 @@
    Светлая и тёмная темы следуют за системой. Анимации отключаются
    при prefers-reduced-motion. */
 
+/* Акцент листа зарегистрирован как цвет: при переключении закладок
+   страница плавно перекрашивается, а её нижний край всегда совпадает
+   с цветом активного язычка. */
+@property --page-accent {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #F97316;
+}
+
 :root {
   --bg: #FFF9F1;
   --bg-soft: #FFF3E6;
@@ -19,8 +28,6 @@
   --shadow-sm: 0 1px 2px rgba(80, 50, 20, 0.06), 0 4px 14px rgba(80, 50, 20, 0.06);
   --shadow-md: 0 8px 24px rgba(80, 50, 20, 0.12);
   --grad: linear-gradient(135deg, var(--brand), #FBBF24);
-  --header-bg: rgba(255, 249, 241, 0.86);
-  --tabbar-bg: rgba(255, 249, 241, 0.92);
   --code-bg: #1F1813;
   --code-head: #171210;
   --code-text: #D6CDC3;
@@ -47,8 +54,6 @@
     --ink: #1A130C;
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 14px rgba(0, 0, 0, 0.25);
     --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.4);
-    --header-bg: rgba(21, 17, 15, 0.86);
-    --tabbar-bg: rgba(21, 17, 15, 0.92);
     --ok-bg: #14301C;
     --ok-fg: #86EFAC;
     --err-bg: #3A1815;
@@ -82,32 +87,31 @@ a { color: inherit; }
 }
 
 .app {
-  min-height: 100vh;
-  min-height: 100dvh;
+  position: fixed;
+  inset: 0;
   display: flex;
   flex-direction: column;
   overflow-x: clip;
 }
 .is-hidden { display: none !important; }
 
+/* Скролл без видимой полосы */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
 /* ---------- Шапка ---------- */
 .header {
-  position: sticky;
-  top: 0;
-  z-index: 10;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 14px;
+  padding: 10px 12px;
   padding-top: calc(10px + env(safe-area-inset-top));
-  background: var(--header-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
 }
 
-.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex-shrink: 0; }
 .brand-logo {
   width: 38px;
   height: 38px;
@@ -116,29 +120,121 @@ a { color: inherit; }
   box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35);
 }
 .brand-text { min-width: 0; }
-.brand-name { font-size: 15px; font-weight: 800; letter-spacing: -0.2px; line-height: 1.2; }
-.brand-sub { font-size: 11px; color: var(--faint); margin-top: 1px; }
-
-.header-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-  padding: 9px 14px 9px 12px;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--ink);
-  text-decoration: none;
-  background: var(--grad);
-  border-radius: 999px;
-  box-shadow: 0 6px 16px rgba(249, 115, 22, 0.3);
-  transition: transform 0.15s var(--ease), box-shadow 0.2s ease;
+.brand-name {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  line-height: 1.2;
+  color: var(--on-accent, var(--fg));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.header-cta .icon { width: 16px; height: 16px; }
-.header-cta:active { transform: scale(0.96); }
+.brand-sub {
+  font-size: 11px;
+  margin-top: 1px;
+  color: var(--on-accent-soft, var(--faint));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ИИ-консультант в шапке: название раздела и индикатор онлайн */
+.brand-ai-sub { display: inline-flex; align-items: center; gap: 5px; }
+.ai-online-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22C55E;
+  box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6);
+  animation: pulse 2s ease-out infinite;
+}
+@keyframes pulse {
+  to { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
+}
+
+/* Пользователь MAX в шапке: аватарка и приветствие */
+.user-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.user-photo {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--card);
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+  flex-shrink: 0;
+}
+/* Если фото нет — кружок с первой буквой имени */
+.user-photo-letter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 800;
+  color: #241505;
+  background: rgba(255, 255, 255, 0.85);
+}
+.user-hello {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  line-height: 1.15;
+}
+.user-hello-sub {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--on-accent-soft, var(--faint));
+  white-space: nowrap;
+}
+.user-hello-name {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  color: var(--on-accent, var(--fg));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 /* ---------- Контент и вкладки ---------- */
-.content { flex: 1; padding: 12px 12px calc(84px + env(safe-area-inset-bottom)); }
+/* Страница-лист окрашена сплошным цветом активной закладки — без градиента,
+   чтобы лист и язычок читались как единый монолит цвета. Активный язычок
+   «вытянут» из-под листа и образует внизу бортик того же цвета. */
+.page {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 8px;
+  bottom: calc(58px + env(safe-area-inset-bottom));
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  /* Тёмный текст поверх яркого цвета листа — одинаков в обеих темах */
+  --on-accent: #241505;
+  --on-accent-soft: rgba(36, 21, 5, 0.72);
+  background: var(--page-accent, #F97316);
+  border-radius: 18px 18px 0 0;
+  /* Тень уходит вверх и в стороны и не затеняет стык с язычком-бортиком */
+  box-shadow: 0 -14px 22px rgba(80, 50, 20, 0.12);
+  transition: --page-accent 0.35s ease;
+}
+
+.content {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 12px 10px 16px;
+}
 
 .tab { display: none; }
 .tab.is-active { display: block; }
@@ -165,22 +261,8 @@ a { color: inherit; }
 
 .lead { font-size: 13.5px; line-height: 1.55; color: var(--muted); margin: 0 2px 14px; }
 
-.section-head { display: flex; align-items: baseline; justify-content: space-between; margin: 20px 2px 10px; }
 .section-title { font-size: 17px; font-weight: 800; letter-spacing: -0.2px; }
 .section-title:not(:first-child) { margin: 20px 2px 10px; }
-
-.link {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--brand-strong);
-  background: none;
-  border: none;
-}
-.link .icon { width: 14px; height: 14px; transform: rotate(90deg); transition: transform 0.2s var(--ease); }
-.link:active .icon { transform: rotate(90deg) translateX(2px); }
 
 /* ---------- Кнопки ---------- */
 .btn {
@@ -382,28 +464,7 @@ a { color: inherit; }
   50% { transform: translateY(-6px); }
 }
 
-/* ---------- Приветствие и заметки ---------- */
-.user-card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 12px;
-  padding: 12px 14px;
-  background: linear-gradient(135deg, var(--brand-soft), var(--card));
-  border: 1px solid var(--border);
-  border-radius: 16px;
-}
-.user-photo {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid var(--brand);
-  flex-shrink: 0;
-}
-.user-hello { font-size: 14px; font-weight: 700; }
-.user-sub { margin-top: 2px; font-size: 11.5px; color: var(--muted); }
-
+/* ---------- Заметки ---------- */
 .notice {
   display: flex;
   align-items: flex-start;
@@ -421,70 +482,6 @@ a { color: inherit; }
 @media (prefers-color-scheme: dark) {
   .notice { color: #FCD38A; background: #2E2412; border-color: #5A4620; }
 }
-
-/* ---------- Блок ИИ-консультанта ---------- */
-.ai-promo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 12px;
-  padding: 12px 14px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  box-shadow: var(--shadow-sm);
-  cursor: pointer;
-  transition: transform 0.15s var(--ease), border-color 0.2s ease;
-}
-.ai-promo:active { transform: scale(0.985); }
-.ai-promo-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
-  color: #FFFFFF;
-  background: linear-gradient(135deg, #6E1AFF, #00BFFF);
-  border-radius: 13px;
-  box-shadow: 0 6px 16px rgba(110, 26, 255, 0.3);
-}
-.ai-promo-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.ai-promo-text b { font-size: 14px; }
-.ai-promo-text small { margin-top: 2px; font-size: 11.5px; color: var(--muted); }
-.ai-promo-arrow { width: 16px; height: 16px; color: var(--faint); }
-
-/* ---------- Плитки услуг ---------- */
-.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-
-.tile {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-  padding: 13px;
-  text-align: left;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.15s var(--ease), border-color 0.2s ease;
-}
-.tile:active { transform: scale(0.975); }
-.tile-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  margin-bottom: 5px;
-  color: var(--brand-strong);
-  background: var(--brand-soft);
-  border-radius: 11px;
-}
-.tile-icon .icon { width: 19px; height: 19px; }
-.tile b { font-size: 13px; line-height: 1.25; }
-.tile-price { font-size: 11.5px; font-weight: 800; color: var(--brand-strong); }
 
 /* ---------- Статистика ---------- */
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
@@ -574,34 +571,12 @@ a.row:active, .svc:active { transform: scale(0.985); }
   box-shadow: var(--shadow-sm);
 }
 
-.chat-status {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 14px;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--muted);
-  border-bottom: 1px solid var(--border);
-}
-.chat-status i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #22C55E;
-  box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6);
-  animation: pulse 2s ease-out infinite;
-}
-@keyframes pulse {
-  to { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
-}
-
 .chat-log {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  min-height: 42vh;
-  max-height: 52vh;
+  min-height: 44vh;
+  max-height: 56vh;
   overflow-y: auto;
   padding: 14px;
   background: var(--bg);
@@ -640,8 +615,22 @@ a.row:active, .svc:active { transform: scale(0.985); }
   30% { transform: translateY(-4px); opacity: 1; }
 }
 
-.chat-quick { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px 0; }
+/* Часто задаваемые вопросы: одна строка под полем ввода, скролл влево/вправо */
+.chat-quick {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 8px 12px 12px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.chat-quick::-webkit-scrollbar { display: none; }
+.chat-quick:empty { display: none; }
 .quick {
+  flex-shrink: 0;
+  white-space: nowrap;
   padding: 7px 12px;
   font-size: 12px;
   font-weight: 600;
@@ -657,7 +646,7 @@ a.row:active, .svc:active { transform: scale(0.985); }
 .quick:nth-child(4) { animation-delay: 0.15s; }
 .quick:active { transform: scale(0.96); }
 
-.chat-form { display: flex; gap: 8px; padding: 10px 12px 12px; }
+.chat-form { display: flex; gap: 8px; padding: 10px 12px 0; }
 .chat-form input {
   flex: 1;
   min-width: 0;
@@ -897,54 +886,71 @@ button.row {
 .toast.toast-ok { border-color: #86EFAC; }
 .toast.toast-err { border-color: #FCA5A5; }
 
-/* ---------- Нижняя навигация ---------- */
+/* ---------- Нижняя навигация: язычки-закладки из-под страницы ---------- */
 .tabbar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 20;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 2px;
-  padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
-  background: var(--tabbar-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-top: 1px solid var(--border);
-}
-
-.tab-indicator {
   position: absolute;
-  top: 6px;
-  height: calc(100% - 12px - env(safe-area-inset-bottom));
-  background: var(--brand-soft);
-  border-radius: 12px;
-  transition: transform 0.35s var(--ease), width 0.35s var(--ease);
+  left: 8px;
+  right: 8px;
+  bottom: calc(4px + env(safe-area-inset-bottom));
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
   pointer-events: none;
 }
 
+/* Цвет каждого язычка — как у цветных разделителей */
+.tabbtn[data-color="orange"] { --tab-color: #F97316; }
+.tabbtn[data-color="violet"] { --tab-color: #8B5CF6; }
+.tabbtn[data-color="sky"]    { --tab-color: #0EA5E9; }
+.tabbtn[data-color="pink"]   { --tab-color: #EC4899; }
+.tabbtn[data-color="mint"]   { --tab-color: #34D399; --tab-ink-active: #0E3D2C; }
+
 .tabbtn {
-  position: relative;
-  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  pointer-events: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  padding: 7px 2px 6px;
+  height: 62px;
+  margin-bottom: 8px;
+  padding: 6px 2px 3px;
+  overflow: hidden;
   font-size: 10px;
-  font-weight: 600;
-  color: var(--faint);
-  background: none;
-  border: none;
-  border-radius: 12px;
+  font-weight: 700;
+  color: #241505;
   text-decoration: none;
-  transition: color 0.2s ease;
+  background: var(--tab-color, var(--brand));
+  background: color-mix(in srgb, var(--tab-color, var(--brand)) 58%, #FFF7ED);
+  border: none;
+  border-radius: 0 0 12px 12px;
+  box-shadow: 0 6px 12px rgba(80, 50, 20, 0.16);
+  transition:
+    height 0.3s var(--ease),
+    margin-bottom 0.3s var(--ease),
+    background-color 0.35s ease,
+    box-shadow 0.3s ease,
+    transform 0.15s var(--ease);
 }
-.tabbtn .icon { width: 21px; height: 21px; transition: transform 0.25s var(--ease); }
-.tabbtn.is-active { color: var(--brand-strong); }
+.tabbtn .icon {
+  width: 19px;
+  height: 19px;
+  transition: transform 0.25s var(--ease);
+}
+.tabbtn:active { transform: scale(0.94); }
+
+/* Активный язычок «вытянут» из-под страницы: висит ниже и насыщеннее остальных */
+.tabbtn.is-active {
+  height: 70px;
+  margin-bottom: 0;
+  padding-top: 9px;
+  color: var(--tab-ink-active, #FFFFFF);
+  background: var(--tab-color, var(--brand));
+  box-shadow: 0 10px 18px rgba(80, 50, 20, 0.26);
+}
 .tabbtn.is-active .icon { transform: translateY(-1px) scale(1.08); }
-.tabbtn:active .icon { transform: scale(0.9); }
 
 /* ---------- Цвета вкладок: страницы-закладки ---------- */
 .tab { --accent: var(--brand); --accent-2: #FBBF24; }
@@ -953,13 +959,22 @@ button.row {
 .tab[data-accent="sky"]    { --accent: #0EA5E9; --accent-2: #7DD3FC; }
 .tab[data-accent="pink"]   { --accent: #EC4899; --accent-2: #F9A8D4; }
 
-.page-title em { color: var(--accent); }
+/* Чат занимает всю высоту вкладки: лог тянется, поле ввода и вопросы внизу */
+#tab-ai.is-active { display: flex; flex-direction: column; height: 100%; }
+#tab-ai .chat { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+#tab-ai .chat-log { flex: 1; min-height: 0; max-height: none; }
+
+/* Текст, лежащий прямо на цветном листе, — тёмный в обеих темах */
+.page-title { color: var(--on-accent, var(--fg)); }
+.page-title em { color: rgba(255, 255, 255, 0.95); }
 .hero-title em { color: var(--accent); }
+.section-title { color: var(--on-accent, var(--fg)); }
 .section-title::after { content: none; }
+.lead { color: var(--on-accent-soft, var(--muted)); }
 .stat b { color: var(--accent); }
-.tile-icon { color: var(--accent); }
-.tile-price, .svc-price { color: var(--accent); }
+.svc-price { color: var(--accent); }
 .ind-icon { color: var(--ind-ic, var(--accent)); }
+.row-icon { color: var(--accent); background: color-mix(in srgb, var(--accent) 13%, var(--card)); }
 
 .btn-primary, .btn-hero {
   color: var(--ink);
@@ -990,7 +1005,10 @@ button.row {
 
 .check input:checked + .check-box { color: var(--ink); background: var(--accent); border-color: var(--accent); }
 .check input:focus-visible + .check-box { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
-.check a { color: var(--accent); }
+/* Подписи формы и ссылка лежат прямо на цветном листе */
+.field > span { color: var(--on-accent-soft, var(--muted)); }
+.check { color: var(--on-accent-soft, var(--muted)); }
+.check a { color: var(--on-accent, var(--fg)); text-decoration: underline; }
 
 .field input:focus, .field select:focus, .field textarea:focus {
   border-color: var(--accent);
@@ -1001,15 +1019,6 @@ button.row {
 .quick { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .quick:active { transform: scale(0.96); }
 .typing i { background: var(--accent); }
-.ai-promo-icon { color: #fff; background: linear-gradient(135deg, #6E1AFF, #00BFFF); box-shadow: 0 6px 16px rgba(110, 26, 255, 0.3); }
-
-.tabbtn.is-active {
-  color: var(--active-accent, var(--brand-strong));
-  background: color-mix(in srgb, var(--active-accent, var(--brand)) 14%, transparent);
-}
-.tab-indicator {
-  background: color-mix(in srgb, var(--active-accent, var(--brand)) 14%, transparent);
-}
 
 /* ---------- Рейтинги: настоящие логотипы ---------- */
 .rating-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
@@ -1055,8 +1064,9 @@ button.row {
   border-radius: 10px;
 }
 .ind-icon .icon { width: 17px; height: 17px; }
-.ind-card b { font-size: 12.5px; line-height: 1.3; color: var(--fg); }
-.ind-card small { font-size: 11px; line-height: 1.35; color: var(--muted); }
+/* Подложка карточек всегда светлая пастель — текст фиксированно тёмный */
+.ind-card b { font-size: 12.5px; line-height: 1.3; color: #241C15; }
+.ind-card small { font-size: 11px; line-height: 1.35; color: #6F5F52; }
 
 /* ---------- Заставка: ключ и замок ---------- */
 .splash {

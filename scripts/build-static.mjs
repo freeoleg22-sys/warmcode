@@ -86,8 +86,11 @@ if (existsSync(maxappDir)) {
       !html.includes('<script src="app.js"></script>')) {
     throw new Error("maxapp/index.html: не найдены теги подключения styles.css / app.js");
   }
-  html = html.replace('<link rel="stylesheet" href="styles.css">', "<style>\n" + css + "\n</style>");
-  html = html.replace('<script src="app.js"></script>', "<script>\n" + js + "\n</script>");
+  /* Реплейсмент через функцию: строка-замена интерпретировала бы
+     «$$» в коде как спец-последовательность и ломала JS (превращала
+     «var $$» в «var $») — из-за этого скрипт падал на старте. */
+  html = html.replace('<link rel="stylesheet" href="styles.css">', () => "<style>\n" + css + "\n</style>");
+  html = html.replace('<script src="app.js"></script>', () => "<script>\n" + js + "\n</script>");
   writeFileSync(path.join(outMaxapp, "index.html"), html);
 
   console.log("✓ out/maxapp/: мини-приложение собрано (styles и js вшиты в index.html)");

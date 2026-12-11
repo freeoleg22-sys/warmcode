@@ -148,18 +148,19 @@ function db_migrate(): void
         if (in_array($version, $applied, true)) {
             continue;
         }
-        $pdo->beginTransaction();
-        try {
-            foreach ($statements as $sql) {
-                $pdo->exec($sql);
-            }
-            $stmt = $pdo->prepare('INSERT INTO _migrations (version) VALUES (?)');
-            $stmt->execute([$version]);
-            $pdo->commit();
-        } catch (Throwable $e) {
-            $pdo->rollBack();
-            throw $e;
+        /* MySQL выполняет DDL (CREATE/ALTER/DROP) с неявным COMMIT:
+           после первого же CREATE TABLE транзакции уже нет, и
+           commit()/rollBack() бросают «There is no active transaction»,
+           маскируя настоящую ошибку. Поэтому DDL в транзакцию не
+           оборачиваем. Версия записывается только после успешного
+           выполнения всех команд миграции; сами команды должны быть
+           идемпотентными (CREATE TABLE IF NOT EXISTS), чтобы повторный
+           запуск после сбоя был безопасен. */
+        foreach ($statements as $sql) {
+            $pdo->exec($sql);
         }
+        $stmt = $pdo->prepare('INSERT INTO _migrations (version) VALUES (?)');
+        $stmt->execute([$version]);
     }
 }
 

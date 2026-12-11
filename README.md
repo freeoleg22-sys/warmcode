@@ -63,8 +63,8 @@ npm run build:static        # → папка out/ — загрузить в publ
 
 - `src/app/` — лендинг: `page.tsx`, `layout.tsx`, `privacy/`, `sitemap.ts`, `robots.ts`
 - `src/components/landing/` — секции, `RatingsStrip`, `MaxFloatButton`, `Analytics`
-- `public/` — `config.example.php`, `db.php`, `llm.php`, `request.php`, `bot.php`,
-  `logo.png`, `max-logo.svg`
+- `public/` — `config.example.php`, `db.php`, `health.php`, `llm.php`,
+  `request.php`, `bot.php`, `logo.png`, `max-logo.svg`
 - `maxapp/` — мини-приложение MAX: `index.html`, `styles.css`, `app.js`,
   `chat.php`, `api.php`
 - `scripts/build-static.mjs` — статический экспорт для PHP-хостинга

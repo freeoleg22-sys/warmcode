@@ -72,14 +72,14 @@ export function Industries() {
         />
       </div>
 
-      {/* Карточки в одну строку со скроллом */}
+      {/* Мобильные: карточки в одну строку со скроллом. Десктоп: ровная сетка 3×2 */}
       <div className="relative">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-40px" }}
           transition={{ duration: 0.55, ease: "easeOut" }}
-          className="no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 py-3 sm:px-6 lg:px-[max(2rem,calc((100vw-72rem)/2))]"
+          className="no-scrollbar mx-auto flex w-full snap-x snap-mandatory gap-5 overflow-x-auto px-4 py-3 sm:px-6 lg:max-w-6xl lg:snap-none lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-8 lg:py-4"
         >
           {INDUSTRIES.map((ind, i) => {
             const Icon = ind.icon;
@@ -87,7 +87,7 @@ export function Industries() {
               <article
                 key={ind.title}
                 style={{ backgroundColor: ind.tint, animationDelay: `${i * 0.08}s` }}
-                className="reveal group flex w-[300px] shrink-0 snap-center flex-col gap-3.5 rounded-3xl border border-white/60 p-6 shadow-[0_10px_30px_rgba(120,60,10,0.10)] transition-transform duration-300 hover:-translate-y-1.5 sm:w-[330px]"
+                className="reveal group flex w-[300px] shrink-0 snap-center flex-col gap-3.5 rounded-3xl border border-white/60 p-6 shadow-[0_10px_30px_rgba(120,60,10,0.10)] transition-transform duration-300 hover:-translate-y-1.5 sm:w-[330px] lg:w-auto"
               >
                 <span
                   style={{ color: ind.accent, backgroundColor: "rgba(255,255,255,0.65)" }}
@@ -112,7 +112,7 @@ export function Industries() {
           {/* Замыкающая карточка-призыв */}
           <a
             href="#contacts"
-            className="reveal group flex w-[300px] shrink-0 snap-center flex-col items-start justify-center gap-4 rounded-3xl border border-brand/30 bg-gradient-to-br from-brand-soft via-card to-card-soft p-6 shadow-[0_10px_30px_rgba(120,60,10,0.12)] transition-transform duration-300 hover:-translate-y-1.5 sm:w-[330px]"
+            className="reveal group flex w-[300px] shrink-0 snap-center flex-col items-start justify-center gap-4 rounded-3xl border border-brand/30 bg-gradient-to-br from-brand-soft via-card to-card-soft p-6 shadow-[0_10px_30px_rgba(120,60,10,0.12)] transition-transform duration-300 hover:-translate-y-1.5 sm:w-[330px] lg:w-auto"
           >
             <span className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-amber-400 text-[#1a130c]">
               <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
