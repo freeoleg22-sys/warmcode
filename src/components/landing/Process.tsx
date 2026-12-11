@@ -1,9 +1,14 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useRef, useState } from "react";
+import {
+  motion,
+  useMotionValueEvent,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 import {
   Code2,
-  Footprints,
   MessageSquareText,
   PenTool,
   Rocket,
@@ -50,20 +55,41 @@ const STEPS: Step[] = [
   },
 ];
 
-/* Следы, «идущие» по линии процесса — фирменная анимация «Шага за Шагом» */
-function Footprint({ delay, className = "" }: { delay: string; className?: string }) {
+/* Мини-салют: частички разлетаются, когда ракета пролетела этап */
+function MiniFirework({ flash }: { flash: boolean }) {
+  if (!flash) return null;
   return (
-    <span
-      aria-hidden="true"
-      style={{ animationDelay: delay }}
-      className={`pointer-events-none absolute top-[47px] hidden animate-step text-brand/80 lg:block ${className}`}
-    >
-      <Footprints className="size-5 drop-shadow-[0_0_6px_rgba(234,88,12,0.45)]" />
+    <span aria-hidden="true" className="firework pointer-events-none absolute inset-0">
+      {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+        <i
+          key={deg}
+          className="firework-dot"
+          style={{ ["--fw-deg" as string]: `${deg}deg` }}
+        />
+      ))}
     </span>
   );
 }
 
 export function Process() {
+  const railRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(-1);
+
+  /* Прогресс прокрутки секции: 0 — ракета слева, 1 — пролетела все этапы */
+  const { scrollYProgress } = useScroll({
+    target: railRef,
+    offset: ["start 78%", "end 60%"],
+  });
+  const rocketLeft = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
+  const rocketOpacity = useTransform(scrollYProgress, [0, 0.04, 1], [0, 1, 1]);
+  const trailScale = useTransform(scrollYProgress, [0, 1], [0, 1]);
+
+  /* Ракета «зажигает» этап, когда пролетает его позицию */
+  useMotionValueEvent(scrollYProgress, "change", (v) => {
+    const index = Math.min(STEPS.length - 1, Math.floor(v * STEPS.length + 0.25));
+    setActive((prev) => (prev === index ? prev : index));
+  });
+
   return (
     <section className="relative py-20 lg:py-28">
       <div className="pointer-events-none absolute -right-24 top-1/3 h-[320px] w-[320px] animate-sun-glow rounded-full bg-orange-500/10 blur-[120px]" />
@@ -72,50 +98,69 @@ export function Process() {
         <SectionHeading
           eyebrow="Как мы работаем"
           title="От заявки до запуска —"
-          accent="шаг за шагом"
-          sub="Понятные этапы, честные сроки и никакой бюрократии. Вы всегда знаете, что происходит с проектом прямо сейчас."
+          accent="полётом ракеты"
+          sub="Понятные этапы, честные сроки и никакой бюрократии. Ракета пролетает этапы по мере прокрутки — каждый вспыхивает маленьким салютом."
         />
 
-        <div className="relative grid w-full gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-          {/* Соединительная линия: рисуется при появлении в кадре */}
-          <motion.div
+        {/* Рельс с ракетой (только десктоп) */}
+        <div ref={railRef} className="relative grid w-full gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+          <div
             aria-hidden="true"
-            initial={{ scaleX: 0 }}
-            whileInView={{ scaleX: 1 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 1.6, ease: [0.21, 0.47, 0.32, 0.98] }}
-            className="pointer-events-none absolute left-0 right-0 top-[52px] hidden h-[3px] origin-left rounded-full bg-gradient-to-r from-brand/5 via-brand/50 to-brand/5 lg:block"
-          />
-          {/* Пульсирующая точка-«комета» на линии */}
-          <motion.span
-            aria-hidden="true"
-            initial={{ left: "0%", opacity: 0 }}
-            whileInView={{ left: ["0%", "100%"], opacity: [0, 1, 1, 0] }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 1.6, ease: "easeInOut" }}
-            className="pointer-events-none absolute top-[49px] hidden size-2.5 rounded-full bg-brand shadow-[0_0_14px_2px_rgba(234,88,12,0.55)] lg:block"
-          />
-          {/* Следы на линии */}
-          <Footprint delay="0s" className="left-[16%]" />
-          <Footprint delay="1.2s" className="left-[42%]" />
-          <Footprint delay="2.4s" className="left-[68%]" />
+            className="pointer-events-none absolute left-0 right-0 top-[52px] hidden h-[3px] rounded-full bg-border/80 lg:block"
+          >
+            {/* След ракеты */}
+            <motion.span
+              style={{ scaleX: trailScale }}
+              className="absolute inset-0 origin-left rounded-full bg-gradient-to-r from-brand/10 via-brand to-brand/10"
+            />
+            {/* Ракета летит слева направо */}
+            <motion.span
+              style={{ left: rocketLeft, opacity: rocketOpacity, x: "-50%" }}
+              className="absolute top-1/2 -translate-y-1/2"
+            >
+              <span className="relative flex size-12 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-400 text-[#1a130c] shadow-[0_0_24px_rgba(249,115,22,0.55)]">
+                <span
+                  aria-hidden="true"
+                  className="absolute -left-3 top-1/2 h-[3px] w-5 -translate-y-1/2 rounded-full bg-gradient-to-l from-orange-400 to-transparent"
+                />
+                <Rocket className="size-6 -rotate-12" />
+              </span>
+            </motion.span>
+          </div>
 
           {STEPS.map((step, i) => {
             const Icon = step.icon;
+            const flash = active >= i;
             return (
               <motion.div
                 key={step.num}
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-40px" }}
-                transition={{ duration: 0.55, delay: i * 0.12, ease: "easeOut" }}
-                className="group relative flex flex-col gap-4"
+                transition={{ duration: 0.5, delay: i * 0.1, ease: "easeOut" }}
+                className={`group relative flex flex-col gap-4 lg:transition-transform lg:duration-300 ${
+                  flash ? "lg:-translate-y-1" : ""
+                }`}
               >
                 <div className="relative z-10 flex items-center gap-4">
-                  <span className="flex size-14 animate-walk items-center justify-center rounded-2xl border border-brand/25 bg-card text-brand card-shadow transition-colors duration-300 group-hover:bg-gradient-to-br group-hover:from-orange-500 group-hover:to-amber-400 group-hover:text-[#1a130c]">
-                    <Icon className="size-6" />
+                  {/* Мини-салют над этапом */}
+                  <span className="relative">
+                    <MiniFirework flash={flash} />
+                    <span
+                      className={`flex size-14 items-center justify-center rounded-2xl border transition-all duration-500 ${
+                        flash
+                          ? "border-brand bg-gradient-to-br from-orange-500 to-amber-400 text-[#1a130c] shadow-[0_0_24px_rgba(249,115,22,0.5)]"
+                          : "border-brand/25 bg-card text-brand card-shadow"
+                      }`}
+                    >
+                      <Icon className="size-6" />
+                    </span>
                   </span>
-                  <span className="font-display text-3xl font-bold text-faint/60">
+                  <span
+                    className={`font-display text-3xl font-bold transition-colors duration-500 ${
+                      flash ? "text-brand" : "text-faint/60"
+                    }`}
+                  >
                     {step.num}
                   </span>
                 </div>

@@ -140,8 +140,11 @@ function db_migrate(): void
     $applied = $pdo->query('SELECT version FROM _migrations')->fetchAll(PDO::FETCH_COLUMN);
     $applied = array_map('intval', $applied);
 
-    ksort(DB_MIGRATIONS);
-    foreach (DB_MIGRATIONS as $version => $statements) {
+    /* Константу нельзя передавать по ссылке — работаем с копией */
+    $migrations = DB_MIGRATIONS;
+    ksort($migrations);
+
+    foreach ($migrations as $version => $statements) {
         if (in_array($version, $applied, true)) {
             continue;
         }

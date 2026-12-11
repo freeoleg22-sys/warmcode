@@ -14,6 +14,43 @@
 </head>
 <body>
 
+  <!-- Заставка: мини-игра «ключ и замок» -->
+  <div id="splash" class="splash" role="dialog" aria-label="Откройте приложение">
+    <button type="button" class="splash-skip" id="splash-skip">Пропустить</button>
+    <div class="splash-card" id="splash-card">
+      <p class="splash-eyebrow">Тёплый Код · MAX</p>
+      <p class="splash-title">Откройте студию</p>
+      <p class="splash-sub">Перетащите ключ к замку</p>
+
+      <div class="splash-stage">
+        <div id="splash-lock" class="splash-lock">
+          <span class="splash-sparks" aria-hidden="true">
+            <i style="--fw-deg:0deg"></i><i style="--fw-deg:30deg"></i><i style="--fw-deg:60deg"></i>
+            <i style="--fw-deg:90deg"></i><i style="--fw-deg:120deg"></i><i style="--fw-deg:150deg"></i>
+            <i style="--fw-deg:180deg"></i><i style="--fw-deg:210deg"></i><i style="--fw-deg:240deg"></i>
+            <i style="--fw-deg:270deg"></i><i style="--fw-deg:300deg"></i><i style="--fw-deg:330deg"></i>
+          </span>
+          <svg viewBox="0 0 120 120" class="splash-lock-svg" aria-hidden="true">
+            <path class="lock-shackle" d="M40 44v-12a20 20 0 0 1 40 0v12" fill="none" stroke="#E9B94C" stroke-width="9" stroke-linecap="round"/>
+            <path class="lock-body" d="M60 96C34 79 20 62 20 47c0-12 10-22 22-22 8 0 14 4 18 11 4-7 10-11 18-11 12 0 22 10 22 22 0 15-14 32-40 49z" fill="#E9B94C" stroke="#C99B33" stroke-width="3"/>
+            <circle class="lock-hole" cx="60" cy="52" r="7" fill="#7A5A18"/>
+            <path class="lock-hole" d="M56 57h8l4 16h-16z" fill="#7A5A18"/>
+          </svg>
+        </div>
+        <div id="splash-keywrap">
+          <div id="splash-key" class="splash-key">
+            <svg viewBox="0 0 72 40" class="splash-key-svg" aria-hidden="true">
+              <circle cx="14" cy="20" r="10" fill="none" stroke="#E9B94C" stroke-width="7"/>
+              <path d="M24 20h38" stroke="#E9B94C" stroke-width="7" stroke-linecap="round"/>
+              <path d="M46 20v11" stroke="#E9B94C" stroke-width="7" stroke-linecap="round"/>
+              <path d="M56 20v9" stroke="#E9B94C" stroke-width="7" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Набор иконок (line-style, наследуют текущий цвет) -->
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
     <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
@@ -64,29 +101,29 @@
     <main class="content">
 
       <!-- ===== Главная ===== -->
-      <section id="tab-home" class="tab is-active">
+      <section id="tab-home" class="tab is-active" data-accent="orange">
 
         <!-- Рейтинги -->
         <div class="ratings" aria-label="Рейтинги студии: Яндекс, Google и 2ГИС — 5 из 5">
           <div class="rating">
-            <span class="rating-logo"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#FC3F1D"/><text x="18" y="26" text-anchor="middle" fill="#fff" font-size="19" font-weight="700" font-family="Arial, sans-serif">Я</text></svg></span>
+            <span class="rating-logo"><img src="rating-yandex.svg" alt="Яндекс"></span>
             <span class="rating-body">
               <span class="rating-stars"><svg class="icon icon-star"><use href="#i-star"/></svg><b>5</b></span>
-              <span class="rating-label">Яндекс</span>
+              <span class="rating-label">Рейтинг в Яндексе</span>
             </span>
           </div>
           <div class="rating">
-            <span class="rating-logo"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#fff"/><defs><clipPath id="gm-clip"><path d="M18 4.5c-5 0-9 3.9-9 8.8 0 6.9 9 17.2 9 17.2s9-10.3 9-17.2c0-4.9-4-8.8-9-8.8z"/></clipPath></defs><g clip-path="url(#gm-clip)"><rect x="18" y="2" width="18" height="32" fill="#4285F4"/><rect x="0" y="2" width="18" height="32" fill="#34A853"/><path d="M4 22 L18 34 L4 34 Z" fill="#FBBC04"/><circle cx="18" cy="13.3" r="4.2" fill="#EA4335"/></g><path d="M18 4.5c-5 0-9 3.9-9 8.8 0 6.9 9 17.2 9 17.2s9-10.3 9-17.2c0-4.9-4-8.8-9-8.8z" fill="none" stroke="#fff" stroke-width="1.6"/></svg></span>
+            <span class="rating-logo"><img src="rating-google-maps.svg" alt="Google Карты"></span>
             <span class="rating-body">
               <span class="rating-stars"><svg class="icon icon-star"><use href="#i-star"/></svg><b>5</b></span>
-              <span class="rating-label">Google</span>
+              <span class="rating-label">Рейтинг в Google</span>
             </span>
           </div>
           <div class="rating">
-            <span class="rating-logo"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#0BA02C"/><path d="M18 6.5c4.4 0 8 3.5 8 7.9 0 6-8 15.1-8 15.1s-8-9.1-8-15.1c0-4.4 3.6-7.9 8-7.9z" fill="#fff"/><path d="M18 10.5c2.9 0 5.2 2.3 5.2 5.2 0 4-5.2 10-5.2 10s-5.2-6-5.2-10c0-2.9 2.3-5.2 5.2-5.2z" fill="#1B63D8"/></svg></span>
+            <span class="rating-logo"><img src="rating-2gis.svg" alt="2ГИС"></span>
             <span class="rating-body">
               <span class="rating-stars"><svg class="icon icon-star"><use href="#i-star"/></svg><b>5</b></span>
-              <span class="rating-label">2ГИС</span>
+              <span class="rating-label">Рейтинг в 2ГИС</span>
             </span>
           </div>
         </div>
@@ -174,6 +211,36 @@ const студия = {
           <div class="stat"><b data-count="48" data-suffix=" ч">0</b><span>до сметы</span></div>
         </div>
 
+        <!-- Кому помогаем: тёплые карточки в скролле -->
+        <h2 class="section-title">Кому помогаем</h2>
+        <div class="ind-row no-scrollbar">
+          <button type="button" class="ind-card" data-goto="tab-request" style="--ind-tint:#FFEFE0; --ind-ic:#EA580C">
+            <span class="ind-icon"><svg class="icon"><use href="#i-shield"/></svg></span>
+            <b>Клиники и стоматологии</b>
+            <small>Запись к врачу в два клика</small>
+          </button>
+          <button type="button" class="ind-card" data-goto="tab-request" style="--ind-tint:#FFF2D9; --ind-ic:#D97706">
+            <span class="ind-icon"><svg class="icon"><use href="#i-zap"/></svg></span>
+            <b>Трансфер и перевозки</b>
+            <small>Заказ в два шага, оплата онлайн</small>
+          </button>
+          <button type="button" class="ind-card" data-goto="tab-request" style="--ind-tint:#FFE9E9; --ind-ic:#DC2626">
+            <span class="ind-icon"><svg class="icon"><use href="#i-home"/></svg></span>
+            <b>Отели и глэмпинги</b>
+            <small>Бронь номеров и сервисы рядом</small>
+          </button>
+          <button type="button" class="ind-card" data-goto="tab-request" style="--ind-tint:#FFF0F3; --ind-ic:#DB2777">
+            <span class="ind-icon"><svg class="icon"><use href="#i-sparkles"/></svg></span>
+            <b>Клининг</b>
+            <small>Калькулятор и заявка в один экран</small>
+          </button>
+          <button type="button" class="ind-card" data-goto="tab-request" style="--ind-tint:#EDF7EE; --ind-ic:#16A34A">
+            <span class="ind-icon"><svg class="icon"><use href="#i-globe"/></svg></span>
+            <b>Другие услуги</b>
+            <small>Салоны, автосервисы, репетиторы</small>
+          </button>
+        </div>
+
         <!-- Контакты -->
         <h2 class="section-title">Контакты</h2>
         <div class="list">
@@ -200,7 +267,7 @@ const студия = {
       </section>
 
       <!-- ===== Услуги ===== -->
-      <section id="tab-services" class="tab">
+      <section id="tab-services" class="tab" data-accent="violet">
         <h1 class="page-title">Услуги <em>и цены</em></h1>
         <p class="lead">Стоимость фиксируем в договоре. Точная смета — за 48 часов после брифа.</p>
 
@@ -217,7 +284,7 @@ const студия = {
       </section>
 
       <!-- ===== ИИ-консультант ===== -->
-      <section id="tab-ai" class="tab">
+      <section id="tab-ai" class="tab" data-accent="sky">
         <h1 class="page-title">ИИ-<em>консультант</em></h1>
         <p class="lead">Спросите о ценах, сроках или что подойдёт вашему бизнесу. Отвечает круглосуточно.</p>
 
@@ -236,7 +303,7 @@ const студия = {
       </section>
 
       <!-- ===== Заявка ===== -->
-      <section id="tab-request" class="tab">
+      <section id="tab-request" class="tab" data-accent="pink">
         <h1 class="page-title">Оставить <em>заявку</em></h1>
         <p class="lead">Вернёмся с расчётом в течение часа в рабочее время, смета — за 48 часов.</p>
 

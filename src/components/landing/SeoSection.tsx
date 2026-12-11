@@ -3,14 +3,13 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
-  BadgeCheck,
   BarChart3,
   ExternalLink,
   FileCheck2,
   MapPin,
   MessageSquareHeart,
+  Share2,
   Star,
-  Target,
 } from "lucide-react";
 import { SectionHeading } from "./SectionHeading";
 
@@ -22,34 +21,29 @@ import { SectionHeading } from "./SectionHeading";
 
 const SEO_ITEMS = [
   {
+    icon: MapPin,
+    title: "2ГИС и Яндекс Карты",
+    desc: "Карточка организации и выбор карты прямо на сайте: клиент открывает вас там, где ему удобно.",
+  },
+  {
     icon: BarChart3,
     title: "Яндекс.Метрика",
     desc: "Вебвизор, цели и конверсии: видно, откуда приходят заявки и что смотрят перед звонком.",
   },
   {
-    icon: Target,
-    title: "Google Analytics 4",
-    desc: "События и воронки в GA4 — единая картина рекламных каналов вместе с Метрикой.",
-  },
-  {
-    icon: MapPin,
-    title: "2GIS и Яндекс Карты",
-    desc: "Карточка организации, пины, маршруты — клиенты находят вас и на картах, не только в поиске.",
-  },
-  {
-    icon: BadgeCheck,
-    title: "Верификация вебмастеров",
-    desc: "Метатеги и HTML-файлы подтверждения для Яндекс.Вебмастера и Google Search Console.",
+    icon: Star,
+    title: "Рейтинги",
+    desc: "Бейджи с настоящими логотипами Яндекса, Google и 2ГИС на первом экране — доверие с первой секунды.",
   },
   {
     icon: MessageSquareHeart,
-    title: "Отзывы с карт на сайте",
-    desc: "Подключаем отзывы Яндекс Карт и 2GIS — живые оценки работают лучше любых обещаний.",
+    title: "Отзывы",
+    desc: "Отзывы с Яндекс Карт и 2ГИС на сайте — живые оценки убеждают лучше любых обещаний.",
   },
   {
-    icon: Star,
-    title: "Рейтинги на главной",
-    desc: "Бейджи рейтингов Яндекс, Google и 2GIS на первом экране — социальное доказательство с первой секунды.",
+    icon: Share2,
+    title: "ВКонтакте",
+    desc: "Кнопки «Поделиться», виджет сообщества и переходы в ВКонтакте — трафик из соцсетей работает на вас.",
   },
 ] as const;
 

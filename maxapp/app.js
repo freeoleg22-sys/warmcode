@@ -45,6 +45,83 @@
     } catch (e) { /* платформа может не поддерживать */ }
   }
 
+  /* ---------- Заставка: перетащите ключ к замку ---------- */
+  var splash = $("#splash");
+
+  function openApp() {
+    splash.classList.add("is-done");
+    haptic("success");
+    setTimeout(function () {
+      splash.classList.add("is-gone");
+      placeIndicator();
+    }, 460);
+  }
+
+  $("#splash-skip").addEventListener("click", openApp);
+
+  if (reduceMotion) {
+    openApp();
+  } else {
+    var key = $("#splash-key");
+    var lock = $("#splash-lock");
+    var card = $("#splash-card");
+    var dragging = false;
+    var grabX = 0;
+    var grabY = 0;
+    var near = false;
+
+    key.addEventListener("pointerdown", function (e) {
+      dragging = true;
+      key.setPointerCapture(e.pointerId);
+      var kr = key.getBoundingClientRect();
+      grabX = e.clientX - kr.left;
+      grabY = e.clientY - kr.top;
+      key.classList.add("is-drag");
+      e.preventDefault();
+    });
+
+    key.addEventListener("pointermove", function (e) {
+      if (!dragging) return;
+      var cr = card.getBoundingClientRect();
+      var x = e.clientX - cr.left - grabX;
+      var y = e.clientY - cr.top - grabY;
+      x = Math.max(10, Math.min(cr.width - key.offsetWidth - 10, x));
+      y = Math.max(10, Math.min(cr.height - key.offsetHeight - 10, y));
+      key.style.left = x + "px";
+      key.style.top = y + "px";
+
+      var lr = lock.getBoundingClientRect();
+      var dist = Math.hypot(
+        e.clientX - (lr.left + lr.width / 2),
+        e.clientY - (lr.top + lr.height / 2)
+      );
+      near = dist < 54;
+      lock.classList.toggle("is-near", near);
+    });
+
+    key.addEventListener("pointerup", function (e) {
+      dragging = false;
+      key.classList.remove("is-drag");
+      if (near) {
+        lock.classList.add("is-open");
+        haptic("success");
+        setTimeout(openApp, 520);
+      } else {
+        key.style.left = "";
+        key.style.top = "";
+        lock.classList.remove("is-near");
+      }
+    });
+  }
+
+  /* ---------- Цвета вкладок (страницы-закладки) ---------- */
+  var ACCENTS = {
+    "tab-home": "#F97316",
+    "tab-services": "#8B5CF6",
+    "tab-ai": "#0EA5E9",
+    "tab-request": "#EC4899"
+  };
+
   /* ---------- Услуги ---------- */
   var SERVICES = [
     { icon: "i-layout", title: "Лендинги и промо-сайты", desc: "Одностраничник под рекламу: цепляет с первого экрана и собирает заявки.", price: "от 70 000 ₽" },
@@ -52,7 +129,7 @@
     { icon: "i-phone-device", title: "Мини-приложения MAX", desc: "Витрина, запись и оплата внутри мессенджера — как это приложение.", price: "от 45 000 ₽" },
     { icon: "i-db", title: "Мини-CRM и личный кабинет", desc: "Единая база клиентов: заявки, расписания, рассылки, оплаты.", price: "в тарифе «Бизнес»" },
     { icon: "i-bot", title: "ИИ-чат-боты", desc: "Отвечают круглосуточно, записывают клиентов и передают сложное менеджеру.", price: "от 35 000 ₽" },
-    { icon: "i-chart", title: "SEO и аналитика", desc: "Метрика, GA4, 2ГИС: отзывы и рейтинги работают на вас.", price: "от 25 000 ₽" },
+    { icon: "i-chart", title: "SEO и аналитика", desc: "Яндекс.Метрика, 2ГИС и Яндекс Карты, отзывы и рейтинги, ВКонтакте.", price: "от 25 000 ₽" },
     { icon: "i-news", title: "Автопостинг и рассылки MAX", desc: "Статьи и рассылки на автопилоте — сайт продаёт сам себя.", price: "от 30 000 ₽" },
     { icon: "i-link", title: "Интеграции и автоматизация", desc: "Сайт, MAX, база данных и таблицы в едином контуре.", price: "от 25 000 ₽" },
     { icon: "i-heart", title: "Поддержка и развитие", desc: "Правки, мониторинг, бэкапы и отчёты после запуска.", price: "от 15 000 ₽/мес" }
@@ -96,6 +173,9 @@
     $$(".tabbtn", tabbar).forEach(function (b) {
       b.classList.toggle("is-active", b.getAttribute("data-tab") === id);
     });
+    if (ACCENTS[id]) {
+      tabbar.style.setProperty("--active-accent", ACCENTS[id]);
+    }
     placeIndicator();
     window.scrollTo(0, 0);
 

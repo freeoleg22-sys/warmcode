@@ -426,3 +426,56 @@ section[id],
 body[data-scroll-locked] .floating-widget {
   display: none;
 }
+
+/* Горизонтальный скролл без полосы прокрутки (карточки отраслей) */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Появление карточек при попадании в кадр */
+.reveal {
+  animation: revealUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes revealUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Мини-салют над этапами «Как мы работаем» */
+.firework-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--brand);
+  opacity: 0;
+  animation: fireworkDot 0.8s ease-out 0.05s 1 both;
+}
+.firework-dot:nth-child(2n) {
+  background: #FBBF24;
+}
+.firework-dot:nth-child(3n) {
+  background: #FB7185;
+}
+@keyframes fireworkDot {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--fw-deg)) translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--fw-deg)) translateY(-34px) scale(0.5);
+  }
+}

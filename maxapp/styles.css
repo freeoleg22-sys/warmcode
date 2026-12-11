@@ -946,6 +946,241 @@ button.row {
 .tabbtn.is-active .icon { transform: translateY(-1px) scale(1.08); }
 .tabbtn:active .icon { transform: scale(0.9); }
 
+/* ---------- Цвета вкладок: страницы-закладки ---------- */
+.tab { --accent: var(--brand); --accent-2: #FBBF24; }
+.tab[data-accent="orange"] { --accent: #F97316; --accent-2: #FBBF24; }
+.tab[data-accent="violet"] { --accent: #8B5CF6; --accent-2: #C4B5FD; }
+.tab[data-accent="sky"]    { --accent: #0EA5E9; --accent-2: #7DD3FC; }
+.tab[data-accent="pink"]   { --accent: #EC4899; --accent-2: #F9A8D4; }
+
+.page-title em { color: var(--accent); }
+.hero-title em { color: var(--accent); }
+.section-title::after { content: none; }
+.stat b { color: var(--accent); }
+.tile-icon { color: var(--accent); }
+.tile-price, .svc-price { color: var(--accent); }
+.ind-icon { color: var(--ind-ic, var(--accent)); }
+
+.btn-primary, .btn-hero {
+  color: var(--ink);
+  background: linear-gradient(135deg, var(--accent, var(--brand)), var(--accent-2, #FBBF24));
+  box-shadow: 0 10px 22px color-mix(in srgb, var(--accent, #F97316) 32%, transparent);
+}
+.btn-primary::after, .btn-hero::after {
+  content: "";
+  position: absolute;
+  inset: -40% auto -40% -30%;
+  width: 30%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-20deg);
+  animation: sheen 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes sheen {
+  0%, 60% { left: -35%; }
+  100% { left: 125%; }
+}
+
+.chat-send {
+  color: var(--ink);
+  background: linear-gradient(135deg, var(--accent, var(--brand)), var(--accent-2, #FBBF24));
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--accent, #F97316) 30%, transparent);
+}
+.chat-form input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
+
+.check input:checked + .check-box { color: var(--ink); background: var(--accent); border-color: var(--accent); }
+.check input:focus-visible + .check-box { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+.check a { color: var(--accent); }
+
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.field select { appearance: none; -webkit-appearance: none; padding-right: 38px; }
+
+.quick { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.quick:active { transform: scale(0.96); }
+.typing i { background: var(--accent); }
+.ai-promo-icon { color: #fff; background: linear-gradient(135deg, #6E1AFF, #00BFFF); box-shadow: 0 6px 16px rgba(110, 26, 255, 0.3); }
+
+.tabbtn.is-active {
+  color: var(--active-accent, var(--brand-strong));
+  background: color-mix(in srgb, var(--active-accent, var(--brand)) 14%, transparent);
+}
+.tab-indicator {
+  background: color-mix(in srgb, var(--active-accent, var(--brand)) 14%, transparent);
+}
+
+/* ---------- Рейтинги: настоящие логотипы ---------- */
+.rating-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.rating-stars { display: flex; align-items: center; gap: 3px; }
+.rating-stars .icon-star { width: 13px; height: 13px; }
+.rating-stars b { font-size: 13px; color: var(--fg); }
+
+/* ---------- Отрасли: тёплые карточки в скролле ---------- */
+.ind-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 10px;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+}
+.ind-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  width: 172px;
+  flex-shrink: 0;
+  scroll-snap-align: start;
+  padding: 12px;
+  text-align: left;
+  color: inherit;
+  background: var(--ind-tint, var(--card-soft));
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  transition: transform 0.15s var(--ease);
+}
+.ind-card:active { transform: scale(0.97); }
+.ind-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 4px;
+  color: var(--ind-ic, var(--brand));
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 10px;
+}
+.ind-icon .icon { width: 17px; height: 17px; }
+.ind-card b { font-size: 12.5px; line-height: 1.3; color: var(--fg); }
+.ind-card small { font-size: 11px; line-height: 1.35; color: var(--muted); }
+
+/* ---------- Заставка: ключ и замок ---------- */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background:
+    radial-gradient(120% 90% at 20% 0%, #7C3AED 0%, #6D28D9 38%, #4C1D95 78%, #3B1580 100%);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+.splash.is-done { opacity: 0; transform: scale(1.04); pointer-events: none; }
+.splash.is-gone { display: none; }
+
+.splash-skip {
+  position: absolute;
+  top: calc(14px + env(safe-area-inset-top));
+  right: 16px;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+}
+
+.splash-card {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  padding: 26px 20px calc(24px + env(safe-area-inset-bottom));
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 28px;
+  box-shadow: 0 24px 70px rgba(20, 5, 60, 0.5);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  text-align: center;
+  color: #fff;
+}
+
+.splash-eyebrow {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #D9C8FF;
+}
+.splash-title {
+  margin-top: 8px;
+  font-size: 25px;
+  font-weight: 900;
+  letter-spacing: -0.4px;
+}
+.splash-sub { margin-top: 6px; font-size: 12.5px; color: rgba(255, 255, 255, 0.72); }
+
+.splash-stage { position: relative; height: 300px; margin-top: 18px; }
+
+.splash-lock {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  width: 108px;
+  height: 108px;
+  transform: translateX(-50%);
+  transition: filter 0.2s ease;
+}
+.splash-lock.is-near { filter: drop-shadow(0 0 16px rgba(251, 191, 36, 0.75)); }
+.splash-lock-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.lock-shackle {
+  transform-origin: 40px 44px;
+  transform-box: fill-box;
+  transition: transform 0.3s var(--ease, ease);
+}
+.splash-lock.is-near .lock-shackle { transform: rotate(14deg) translateY(-3px); }
+.splash-lock.is-open .lock-shackle { transform: rotate(38deg) translateY(-6px); }
+.splash-lock.is-open .lock-body {
+  filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.85));
+}
+.splash-sparks { position: absolute; inset: 0; pointer-events: none; }
+.splash-sparks i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #FBBF24;
+  opacity: 0;
+}
+.splash-lock.is-open .splash-sparks i {
+  animation: sparkOut 0.8s ease-out 0.05s 1 both;
+}
+@keyframes sparkOut {
+  0% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--fw-deg)) translateY(0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--fw-deg)) translateY(-64px) scale(0.4); }
+}
+
+.splash-keywrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.splash-key {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 88px;
+  height: 52px;
+  margin-left: -44px;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  transition: filter 0.2s ease;
+}
+.splash-key.is-drag { cursor: grabbing; transition: none; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.4)); z-index: 5; }
+.splash-key-svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35)); }
+.splash-lock.is-open ~ #splash-keywrap .splash-key,
+.splash-key.is-used { opacity: 0; transform: scale(0.5); transition: all 0.4s ease; }
+
 /* ---------- Меньше анимаций ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

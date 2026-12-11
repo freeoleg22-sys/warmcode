@@ -62,7 +62,7 @@ export function MaxFloatButton() {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-40 flex items-center gap-3">
+    <div className="floating-widget fixed bottom-5 right-5 z-40 flex items-center gap-3">
       <AnimatePresence>
         {showTip ? (
           <motion.div

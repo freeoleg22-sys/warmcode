@@ -2,16 +2,10 @@
 
 import {
   BedDouble,
-  CalendarCheck,
   CarTaxiFront,
   ConciergeBell,
-  CreditCard,
-  Globe,
-  MessageSquare,
-  ShieldCheck,
   SprayCan,
   Stethoscope,
-  Wrench,
   type LucideIcon,
 } from "lucide-react";
 import { motion } from "framer-motion";
@@ -21,63 +15,48 @@ type Industry = {
   icon: LucideIcon;
   title: string;
   desc: string;
-  points: string[];
+  /** Тёплый цвет карточки: фон и акцент */
+  tint: string;
+  accent: string;
 };
 
 const INDUSTRIES: Industry[] = [
   {
     icon: Stethoscope,
     title: "Частные клиники и стоматологии",
-    desc: "Пациент выбирает клинику за 30 секунд на сайте. Мы делаем так, чтобы выбор был в вашу пользу, а запись занимала один экран.",
-    points: [
-      "Онлайн-запись к врачу в 2 клика",
-      "ИИ-бот отвечает на вопросы о ценах",
-      "Напоминания снижают неявки на 60%",
-    ],
+    desc: "Пациент выбирает клинику за 30 секунд на сайте. Запись занимает один экран.",
+    tint: "#FFEFE0",
+    accent: "#EA580C",
   },
   {
     icon: CarTaxiFront,
     title: "Трансфер и пассажирские перевозки",
-    desc: "Клиент часто бронирует с телефона, ночью и в спешке. Сайт и бот принимают заказ даже тогда, когда диспетчер спит.",
-    points: [
-      "Калькулятор тарифов по маршрутам",
-      "Заказ в 2 шага и оплата онлайн",
-      "Ночные заказы не пропадают",
-    ],
+    desc: "Сайт и бот принимают заказ даже тогда, когда диспетчер спит.",
+    tint: "#FFF2D9",
+    accent: "#D97706",
   },
   {
     icon: BedDouble,
     title: "Отели, гостевые дома и глэмпинги",
-    desc: "Гость решает, где остановиться, листая фото и отзывы. Показываем ваш дом так, чтобы хотелось остаться навсегда.",
-    points: [
-      "Календарь свободных номеров и брони",
-      "MAX: меню, SPA и экскурсии рядом",
-      "Атмосферные фото и тур-страницы",
-    ],
+    desc: "Показываем ваш дом так, чтобы хотелось остаться навсегда.",
+    tint: "#FFE9E9",
+    accent: "#DC2626",
   },
   {
     icon: SprayCan,
     title: "Клининговые компании",
-    desc: "Клиент приценивается к уборке между делом. Калькулятор и заявка в один экран закрывают сделку быстрее конкурентов.",
-    points: [
-      "Калькулятор услуг по метражу",
-      "Онлайн-заявка в один клик",
-      "Бот принимает заказы 24/7",
-    ],
+    desc: "Калькулятор и заявка в один экран закрывают сделку быстрее конкурентов.",
+    tint: "#FFF0F3",
+    accent: "#DB2777",
   },
   {
     icon: ConciergeBell,
     title: "Другие услуги и сервисы",
-    desc: "Салоны, автосервисы, репетиторы, доставку и ремонт — любые услуги, где клиенту удобно записаться или заказать онлайн.",
-    points: [
-      "Сайт под вашу воронку продаж",
-      "Запись и оплата онлайн",
-      "Интеграции с CRM и таблицами",
-    ],
+    desc: "Салоны, автосервисы, репетиторы и доставка — всё, где клиент записывается онлайн.",
+    tint: "#EDF7EE",
+    accent: "#16A34A",
   },
 ];
-
-const POINT_ICONS = [CalendarCheck, CreditCard, MessageSquare, ShieldCheck, Globe, Wrench];
 
 export function Industries() {
   return (
@@ -91,47 +70,67 @@ export function Industries() {
           accent="изнутри"
           sub="Мы делаем не «сайты вообще», а решения под реальные задачи вашего бизнеса — с его терминами, потоками клиентов и тонкостями."
         />
+      </div>
 
-        <div className="grid w-full gap-5 md:grid-cols-2 lg:grid-cols-3">
+      {/* Карточки в одну строку со скроллом */}
+      <div className="relative">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-40px" }}
+          transition={{ duration: 0.55, ease: "easeOut" }}
+          className="no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 py-3 sm:px-6 lg:px-[max(2rem,calc((100vw-72rem)/2))]"
+        >
           {INDUSTRIES.map((ind, i) => {
             const Icon = ind.icon;
             return (
-              <motion.article
+              <article
                 key={ind.title}
-                initial={{ opacity: 0, y: 28 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-40px" }}
-                transition={{ duration: 0.55, delay: (i % 3) * 0.1, ease: "easeOut" }}
-                className={`spotlight-card group relative flex flex-col gap-4 rounded-2xl border border-border bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-brand/35 card-shadow ${
-                  i === INDUSTRIES.length - 1 ? "md:col-span-2 lg:col-span-1" : ""
-                }`}
+                style={{ backgroundColor: ind.tint, animationDelay: `${i * 0.08}s` }}
+                className="reveal group flex w-[300px] shrink-0 snap-center flex-col gap-3.5 rounded-3xl border border-white/60 p-6 shadow-[0_10px_30px_rgba(120,60,10,0.10)] transition-transform duration-300 hover:-translate-y-1.5 sm:w-[330px]"
               >
-                <div className="flex items-center gap-3.5">
-                  <span className="flex size-12 shrink-0 animate-float items-center justify-center rounded-2xl bg-brand-soft text-brand [animation-duration:7s] group-hover:animate-pulse-heart">
-                    <Icon className="size-6" />
-                  </span>
-                  <h3 className="min-h-[2.7em] font-display text-[15px] font-semibold leading-snug text-foreground">
-                    {ind.title}
-                  </h3>
-                </div>
-
-                <p className="text-sm leading-relaxed text-muted-foreground">{ind.desc}</p>
-
-                <ul className="mt-auto flex flex-col gap-2 border-t border-border pt-4">
-                  {ind.points.map((p, j) => {
-                    const PointIcon = POINT_ICONS[(i + j) % POINT_ICONS.length];
-                    return (
-                      <li key={p} className="flex items-center gap-2.5 text-[13px] text-muted-foreground">
-                        <PointIcon className="size-4 shrink-0 text-brand" />
-                        {p}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </motion.article>
+                <span
+                  style={{ color: ind.accent, backgroundColor: "rgba(255,255,255,0.65)" }}
+                  className="flex size-12 items-center justify-center rounded-2xl"
+                >
+                  <Icon className="size-6" />
+                </span>
+                <h3 className="font-display text-[15px] font-semibold leading-snug text-[#241C15]">
+                  {ind.title}
+                </h3>
+                <p className="text-sm leading-relaxed text-[#5F5347]">{ind.desc}</p>
+                <span
+                  style={{ color: ind.accent }}
+                  className="mt-auto inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider opacity-80"
+                >
+                  {`0${i + 1}`.slice(-2)} · под ключ
+                </span>
+              </article>
             );
           })}
-        </div>
+
+          {/* Замыкающая карточка-призыв */}
+          <a
+            href="#contacts"
+            className="reveal group flex w-[300px] shrink-0 snap-center flex-col items-start justify-center gap-4 rounded-3xl border border-brand/30 bg-gradient-to-br from-brand-soft via-card to-card-soft p-6 shadow-[0_10px_30px_rgba(120,60,10,0.12)] transition-transform duration-300 hover:-translate-y-1.5 sm:w-[330px]"
+          >
+            <span className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-amber-400 text-[#1a130c]">
+              <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="M12 5l7 7-7 7" />
+              </svg>
+            </span>
+            <p className="font-display text-base font-bold leading-snug text-foreground">
+              Ваша отрасль — следующая?
+            </p>
+            <span className="text-sm text-muted-foreground">
+              Обсудим задачу и посчитаем за 48 часов
+            </span>
+            <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-card px-3.5 py-1.5 text-xs font-bold text-brand transition-transform duration-200 group-hover:translate-x-1">
+              Оставить заявку <span aria-hidden="true">→</span>
+            </span>
+          </a>
+        </motion.div>
       </div>
     </section>
   );
