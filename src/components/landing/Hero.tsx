@@ -39,7 +39,7 @@ function CountUp({ value, suffix = "" }: { value: number; suffix?: string }) {
 }
 
 const STATS = [
-  { value: 7, suffix: "", label: "лет опыта в вебе" },
+  { value: 25, suffix: "", label: "лет опыта в вебе" },
   { value: 60, suffix: "+", label: "проектов запущено" },
   { value: 48, suffix: " ч", label: "до сметы после брифа" },
 ];
